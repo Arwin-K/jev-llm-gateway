@@ -1,0 +1,37 @@
+Run ID: laya-choice-routing-20261129
+Date: 2026-11-29 America/Toronto; host Mac15,6 M3 Pro, macOS 27.2.1, Laya 0.5.2 typed-decisions on MPS
+Code revision: 1965c8c (decision collector unchanged since eea0770)
+Profile: .env.laya (identical to config/laya.env.example). Per-command overrides only:
+  pilot:      LAYA_MAX_INPUT_UNITS=2000000 (LAYA_MAX_REQUESTS stays 100)
+  validation: LAYA_MAX_REQUESTS=500  LAYA_MAX_INPUT_UNITS=5000000
+  train:      LAYA_MAX_REQUESTS=1500 LAYA_MAX_INPUT_UNITS=5000000
+Eligible tiers: small (qwen2.5:1.5b), medium (qwen2.5:7b); frontier disabled. No generation request was made; Ollama was not called.
+
+$ python -m laya_gateway.routing.evaluate --policy laya-choice --split train --max-prompts 30 --max-decisions 30 \
+    --prompt-id <first 10 train IDs per task in manifest order> --output runs/laya-choice-train-pilot-20261129.jsonl
+start 2026-11-29T17:42:43-0500
+{"path": "runs/laya-choice-train-pilot-20261129.jsonl", "policy": "laya-choice", "attempted": 30, "selected": 30, "errors": 0}
+end 17:42:54
+
+$ python -m laya_gateway.routing.evaluate --policy laya-choice --split {validation,train} --max-prompts N --max-decisions N --output runs/laya-choice-<split>-20261129.jsonl
+=== validation n=500 start 2026-11-29T17:43:25-0500
+{"path": "runs/laya-choice-validation-20261129.jsonl", "policy": "laya-choice", "attempted": 500, "selected": 500, "errors": 0}
+end 17:44:16
+=== train n=1500 start 2026-11-29T17:44:16-0500
+{"path": "runs/laya-choice-train-20261129.jsonl", "policy": "laya-choice", "attempted": 1500, "selected": 1499, "errors": 1}
+end 17:46:26
+(Each run printed the upstream warning: checkpoint choice:11+ temperature 0.1006 clamped to 0.5; affected confidences uncalibrated.)
+
+Train error diagnosis (direct re-run of the one failed prompt, no generation):
+  mmlu:test:college_medicine:1246 -> eligible_tiers=() ; RoutingError 'no eligible generator for Laya choice'
+  Cause: admission estimates 1 token per UTF-8 byte; 4,720-byte prompt + 8 + 256 output > 4,096 context for both tiers.
+  Laya was not invoked for this prompt. Both tiers have saved scored answers for it from the generation runs.
+
+Private decision files (ignored runs/; contain no prompt text beyond IDs):
+80e5b1769c9978f4cbe4319a264267dc23b20a73b452e4a1b45dcd7b82eb4d24  runs/laya-choice-train-pilot-20261129.jsonl
+54b9714630caa4261816627224771a549fc7100501a6b9958af0cbdd3015f479  runs/laya-choice-validation-20261129.jsonl
+5fd1f7df7800a8a77cd2403639fa98aababde631b7289d35588ad6e8de10fa50  runs/laya-choice-train-20261129.jsonl
+
+$ .venv/bin/python scripts/laya_choice_routing_audit.py ... --output evidence/day12/laya-choice-routing-audit-20261129.json
+(train results: 9c5c3a05, c20ce8a0, 263a6f59, 9593d68d; validation results: ddd52bb7, 1024c239, 66afe463 + mbpp:401 rescore; seeded bootstrap 2000 reps, seed 29)
+Reproducibility: a second audit run into a scratch path matched the committed JSON byte-for-byte.
