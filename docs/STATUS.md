@@ -227,3 +227,7 @@ On 2026-11-22, regenerated the engineering-progress chart from current Git histo
 ## Compile and Ruff cleanup — 2026-11-26 America/Toronto
 
 Removed the unused imports and style findings reported in `scripts/`, `src/`, and `tests/`. `make compile` passed (`compileall` over `src load scripts tests`), and `git diff --check` passed. Ruff itself could not be rerun in this checkout because no Ruff executable is installed and `uvx` is unavailable; no test suite was run.
+
+## Offline suite and Ruff after cleanup — 2026-11-28 America/Toronto
+
+`uv` 0.13.10 is installed through Homebrew at `/opt/homebrew/bin/uv`; earlier "uv unavailable" notes reflected the restricted agent shell's PATH. `make setup-test` synced the locked test environment, and `make verify` passed compileall and **151 tests** in 0.49 seconds with no warnings. The CI lint command `uvx ruff@0.14.0 check --select E4,E9,F src/laya_gateway tests load scripts` reported all checks passed, closing the unverified Ruff step from the 2026-11-26 cleanup. No model or provider was used. Evidence: `evidence/testing/offline-suite-ruff-20261128.txt`.

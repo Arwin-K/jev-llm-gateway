@@ -1,5 +1,9 @@
 # Observed environments
 
+## Local toolchain — 2026-11-28 America/Toronto
+
+`uv` 0.13.10 (Homebrew, `/opt/homebrew/bin/uv`) is installed and on the user's PATH; `make setup-test` and `make setup-laya` both synced from `uv.lock` without changes. The project `.venv` passed the offline suite. Ruff 0.14.0 ran through `uvx`. Evidence: `evidence/testing/offline-suite-ruff-20261128.txt`.
+
 ## DistilBERT training preflight — 2026-11-24 America/Toronto
 
 Created the ignored `.venv-distilbert` from the locked `test` and `training` extras. It imports Python 3.14.5, PyTorch 2.14.1, Transformers 4.57.6, Datasets 4.8.5, and Accelerate 1.15.0; the training module CLI help succeeds. PyTorch reports MPS unavailable, so this environment would train on CPU. No base checkpoint was downloaded and no training began because the selected three-tier labels are unavailable. Exact output: `evidence/day11/distilbert-training-environment-20261124.txt`.

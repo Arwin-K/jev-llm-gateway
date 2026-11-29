@@ -1,0 +1,20 @@
+Run ID: offline-suite-ruff-20261128
+Date: 2026-11-28 America/Toronto
+Host: Mac arm64, macOS 27.2.1, project .venv Python 3.14.5, uv 0.13.10
+Revision under test: 8fb69a6 (working tree clean before run)
+
+$ make setup-test
+uv sync --locked --extra test  -> Resolved 108 packages; Checked 17 packages
+
+$ make verify
+.venv/bin/python -m compileall -q src load scripts tests
+.venv/bin/python -m pytest -q
+........................................................................ [ 47%]
+........................................................................ [ 95%]
+.......                                                                  [100%]
+151 passed in 0.49s
+
+$ uvx ruff@0.14.0 check --select E4,E9,F src/laya_gateway tests load scripts   (same command as .github/workflows CI)
+All checks passed!
+
+No model, provider, container, or network service was used by these checks (uvx downloaded the pinned Ruff executable).
