@@ -1,0 +1,26 @@
+Run ID: laya-success-probe-20261129
+Date: 2026-11-29 America/Toronto; Mac15,6 M3 Pro, macOS 27.2.1; Laya 0.5.2 typed-decisions on MPS
+Collector: python -m laya_gateway.routing.laya_success_probe (commit f14110a); question laya-generator-success-v1,
+  one noul question per eligible tier (small qwen2.5:1.5b, medium qwen2.5:7b); identical to the laya-threshold router's questions.
+No generation request; Ollama not called. .env.laya unchanged; per-command caps:
+  pilot LAYA_MAX_INPUT_UNITS=2000000; validation LAYA_MAX_REQUESTS=500, train LAYA_MAX_REQUESTS=1500, both LAYA_MAX_INPUT_UNITS=8000000
+
+pilot (same 30 train IDs as the choice pilot), start 2026-11-29T18:00:06-0500, end 18:00:15:
+{"path": "runs/laya-success-train-pilot-20261129.jsonl", "probe": "laya-success-probe", "attempted": 30, "scored": 30, "errors": 0}
+=== validation n=500 start 2026-11-29T18:00:23-0500
+{"path": "runs/laya-success-validation-20261129.jsonl", "probe": "laya-success-probe", "attempted": 500, "scored": 500, "errors": 0}
+end 18:01:59
+=== train n=1500 start 2026-11-29T18:01:59-0500
+{"path": "runs/laya-success-train-20261129.jsonl", "probe": "laya-success-probe", "attempted": 1500, "scored": 1499, "errors": 1}
+end 18:06:39
+Train error: mmlu:test:college_medicine:1246 'no eligible generator for Laya success questions' (same admission exclusion as the choice run).
+
+Private probe files (ignored runs/):
+86dbc9f31ba008dbf8fbff19733f26a3710904c1bdc8117fb4dc14dc098e8dda  runs/laya-success-train-pilot-20261129.jsonl
+7f4b34bb4b6626a88b138508a6f5c0b53ca6c6ac94412ab8376f6c5dd55dffe8  runs/laya-success-validation-20261129.jsonl
+bc888477b4a3bcd7abb145d0880eb15e02fb875ca93b6d8eb32b0f4827d550b4  runs/laya-success-train-20261129.jsonl
+
+$ .venv/bin/python scripts/laya_success_probe_audit.py ... --output evidence/day12/laya-success-probe-audit-20261129.json
+(same result files and mbpp:401 rescore as the choice audit; bootstrap 2000 reps, seed 31)
+Reproducibility: second audit run matched byte-for-byte.
+Validation median P(small success) by task: math 0.531, choice 0.556, code 0.583 (small observed accuracy is lowest on code).
