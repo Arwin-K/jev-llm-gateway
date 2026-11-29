@@ -47,7 +47,7 @@ Paid tiers remain disabled unless a provider credential, model, sourced rates, a
 
 ## Current evidence and limitations
 
-The repository contains a frozen 2,500-prompt benchmark index and historical real small/medium generation observations. Those records are not results from the current in-process Laya router. A direct local Laya checkpoint inference was observed during this migration, but the complete CLI chat path still needs a fresh local check against an available Ollama installation. Laya routing quality, calibration, and performance on this project’s prompts have not yet been established. No paid model calls or external publishing are part of the default workflow.
+The repository contains a frozen 2,500-prompt benchmark index and historical real small/medium generation observations. Those records are not results from the current in-process Laya router. On 2026-11-28 the complete CLI chat path (Laya decision on MPS, then local Ollama generation) returned real answers on the Mac; this is a smoke check only. Laya routing quality, calibration, and performance on this project’s prompts have not yet been established. No paid model calls or external publishing are part of the default workflow.
 
 Code evaluation uses a Docker sandbox; containers reduce risk but are not an absolute security boundary. Colab notebooks are experiments, not permanent service dependencies. Historical deployment and API artifacts are not the current application interface.
 

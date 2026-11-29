@@ -1,0 +1,98 @@
+Run ID: native-laya-cli-chat-smoke-20261128
+Date: 2026-11-28 America/Toronto (doctor started 2026-11-28T19:53:13-0500)
+Host: Mac15,6 M3 Pro, 18 GB unified memory, macOS 27.2.1; .venv-laya synced from uv.lock (laya 0.5.2, torch 2.14.1)
+Profile: .env.laya created by 'make laya-config'; byte-identical to config/laya.env.example (frontier disabled, caps 0)
+Revision: 8fb69a6
+Ollama: /Applications/Ollama.app 'ollama serve' already running, loopback http://127.0.0.1:11434 (/api/version HTTP 200); no model resident before test
+
+$ .venv-laya/bin/python -c 'import torch; ...'
+torch 2.14.1 mps_built True mps_available True
+(Earlier 'MPS unavailable' reports, e.g. native-laya-cli-doctor-20261123.txt, were collected inside the restricted agent shell.)
+
+$ make doctor-local
+/Users/ArwinKarir/Desktop/Research Project 2/.venv-laya/lib/python3.14/site-packages/laya/agent.py:546: RuntimeWarning: laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated.
+  return super().__call__(*args, **kwargs)
+{
+  "decision": {
+    "provider": "native-laya",
+    "model": "typed-decisions",
+    "device_requested": "mps",
+    "device_used": "mps",
+    "accelerator_available": true,
+    "available": true,
+    "loaded": true
+  },
+  "tiers": {
+    "small": {
+      "model": "qwen2.5:1.5b",
+      "installed": true,
+      "runtime": "native-ollama-mac",
+      "loaded_models": []
+    },
+    "medium": {
+      "model": "qwen2.5:7b",
+      "installed": true,
+      "runtime": "native-ollama-mac",
+      "loaded_models": []
+    }
+  }
+}
+
+$ make chat PROMPT='Say hello' MODEL=small ; ollama ps ; make chat PROMPT='Say hello' MODEL=medium ; ollama ps
+=== MODEL=small 19:53:24
+Hello! How can I help you today?
+real 1.40
+user 0.14
+sys 0.03
+NAME            ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+qwen2.5:1.5b    65ec06548149    1.2 GB    100% GPU     4096       llamacpp    4 minutes from now    
+=== MODEL=medium 19:53:26
+Hello! Nice to meet you. How can I assist you today?
+real 3.67
+user 0.13
+sys 0.04
+NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+qwen2.5:7b    845dbda0ea48    4.8 GB    100% GPU     4096       llamacpp    4 minutes from now    
+
+$ make chat PROMPT='Explain how model routing works' MODEL=auto ; ollama ps
+(answer is truncated by LAYA_GATEWAY_MAX_OUTPUT_TOKENS=256; the chat command does not print the selected tier)
+=== MODEL=auto 19:53:34
+/Users/ArwinKarir/Desktop/Research Project 2/.venv-laya/lib/python3.14/site-packages/laya/agent.py:546: RuntimeWarning: laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated.
+  return super().__call__(*args, **kwargs)
+Model routing in the context of machine learning and artificial intelligence refers to the process of directing or directing traffic to appropriate models based on the input data or specific conditions. This can be seen in various applications, such as deploying different machine learning models based on the type of task, the model's performance, or the specific characteristics of the input data. Here’s a detailed explanation of how model routing works:
+
+### 1. **Objective of Model Routing**
+   - **Efficiency**: Route the input data to the most appropriate model to ensure efficient use of resources.
+   - **Performance**: Ensure that the model with the best performance for the specific task is selected.
+   - **Scalability**: Handle varying workloads by directing traffic to models that can handle the load.
+
+### 2. **Types of Model Routing**
+   - **Model Versioning**: Routing input data to different versions of the same model (e.g., older vs. newer versions).
+   - **Model Selection**: Routing data to different models based on the specific characteristics of the input.
+   - **Load Balancing**: Distributing the load across multiple models to ensure no single model is overloaded.
+   - **A/B Testing**: Testing different models in production to gather performance data and make informed decisions.
+
+### 3
+real 15.80
+user 2.03
+sys 1.53
+NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+qwen2.5:7b    845dbda0ea48    4.8 GB    100% GPU     4096       llamacpp    4 minutes from now    
+
+$ laya-gateway smoke --tier auto ; ollama ps   (16-token cap; prints Laya's selection)
+=== smoke auto 19:54:07
+/Users/ArwinKarir/Desktop/Research Project 2/.venv-laya/lib/python3.14/site-packages/laya/agent.py:546: RuntimeWarning: laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated.
+{"tier": "medium", "backend_model": "qwen2.5:7b", "decision_ms": 147.85483403829858, "answer": "Hello!"}
+NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+qwen2.5:7b    845dbda0ea48    4.8 GB    100% GPU     4096       llamacpp    4 minutes from now    
+
+Docker: 'docker desktop start --detach' -> engine 29.6.2 aarch64, MemTotal 8321372160.
+Cached sandbox image python:3.12.7-slim-bookworm ID 60d9996b6a8a (matches 2026-11-20 recovery record).
+$ docker run --rm --network none python:3.12.7-slim-bookworm python -c 'print(sum(range(10)))'
+45   (exit 0)
+
+Limits: four bounded interactive requests and one container check. With default Ollama settings only one
+model stayed resident (loading medium evicted small). Timings are single wall-clock 'time -p' readings of
+the make target including Python/Laya startup; they are not latency measurements. One auto selection
+(medium for a greeting) says nothing about routing accuracy or calibration. No benchmark prompt, held-out
+record, paid endpoint, or external service was used.
