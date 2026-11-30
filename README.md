@@ -21,6 +21,7 @@ Review `.env.laya` before use. Defaults point to Ollama at `127.0.0.1:11434`, se
 make doctor-local
 make route PROMPT='Prove the twin prime conjecture'      # where it would go and why, no generation
 make chat  PROMPT='What is 7 times 8?' MODEL=auto        # route, then answer; route printed to stderr
+make ui                                                  # interactive terminal chat; every message routed
 ```
 
 `MODEL` can be `auto`, `small`, `medium`, or `frontier`. In `auto` mode the router keeps the prompt on the cheapest local model that clears its threshold, and otherwise escalates to your frontier model if one is enabled (see [docs/ROUTER.md](docs/ROUTER.md)). The router artifact lives in ignored `runs/`; a fresh checkout must train and export its own for the models it uses. The earlier zero-shot Laya policy remains available as `LAYA_GATEWAY_ROUTER_POLICY=laya-choice`. No CLI command starts a server or exposes a port.

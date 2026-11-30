@@ -2,13 +2,13 @@ UV ?= uv
 PYTHON ?= .venv/bin/python
 
 .PHONY: setup-test verify test compile build setup-figures figures \
-	laya-config setup-laya doctor-local chat route export-router \
+	laya-config setup-laya doctor-local chat route ui export-router \
 	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit \
 	setup-distilbert fetch-distilbert distilbert-success
 
 # Install the locked, offline test environment without optional model stacks.
 setup-test:
-	$(UV) sync --locked --extra test
+	$(UV) sync --locked --extra test --extra ui
 
 # Full local regression path: syntax checks followed by the offline suite.
 verify: compile test
@@ -42,7 +42,7 @@ laya-config:
 
 # Install the CLI and native Laya runtime from the committed lockfile.
 setup-laya:
-	UV_PROJECT_ENVIRONMENT=.venv-laya $(UV) sync --locked --extra test --extra laya
+	UV_PROJECT_ENVIRONMENT=.venv-laya $(UV) sync --locked --extra test --extra laya --extra ui
 
 doctor-local:
 	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
@@ -52,6 +52,12 @@ chat:
 	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
 	@test -n "$(PROMPT)" || { echo "Usage: make chat PROMPT='your question' [MODEL=auto|small|medium|frontier]"; exit 2; }
 	@set -a; . ./.env.laya; set +a; HF_HUB_OFFLINE=1 .venv-laya/bin/laya-gateway chat --show-route --model '$(if $(MODEL),$(MODEL),auto)' '$(PROMPT)'
+
+# Interactive terminal chat: every message is routed; /help lists commands.
+# Textual draws on stderr, so it must not be redirected.
+ui:
+	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
+	@set -a; . ./.env.laya; set +a; HF_HUB_OFFLINE=1 .venv-laya/bin/laya-gateway ui
 
 # Show where auto routing would send a prompt and why, without generating an answer.
 route:

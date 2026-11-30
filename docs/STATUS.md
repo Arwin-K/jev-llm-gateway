@@ -314,3 +314,16 @@ The model trained under Transformers 4.57 gives identical outputs under the CLI 
 - `chat --show-route` routed "What is 7 times 8?" to the 7B, which answered 56.
 
 Frontier escalation (budget reservation and bearer key) is covered by offline mock-transport tests only, because no frontier key is configured. 190 offline tests pass. The held-out test remains unread, and router estimates for free-form, non-benchmark prompts are untested. Evidence: `evidence/day13/cli-router-smoke-20261130.txt`.
+
+## Terminal chat UI — 2026-11-30 America/Toronto
+
+`make ui` / `laya-gateway ui` opens a full-screen terminal chat (Textual 8.2.8, MIT, optional `ui` extra) that routes every message with the active router.
+- Each reply shows a route badge and streams its answer. The status bar tracks router, target, frontier, sticky tier and turns kept local.
+- Commands: `/model`, `/target`, `/why`, `/stats`, `/clear`, `/help`, `/quit`.
+- The logic lives in `laya_gateway.ui.session` and is tested without a terminal. A headless Textual test drives the real app widgets.
+
+A real headless run with the DistilBERT router and Ollama routed "What is 15% of 240?" to the 7B (P = 0.793, answered 36). The follow-up "Now double it." stayed on the 7B with context and answered 72. A real `make ui` launch in an emulated terminal reached the ready state.
+
+Two defects surfaced only in real runs and were fixed: torch could not load once Textual owned the terminal, so the router now loads first; and Textual draws on stderr, so the Make target no longer redirects it.
+
+The `ui` extra moved `vegaml` from 0.19.0, which had been removed from the PyPI index, to 0.20.5; the Laya choice path still works. Decision latency inside the UI is 125–309 ms, not investigated. Evidence: `evidence/day13/router-chat-ui-smoke-20261130.txt`.

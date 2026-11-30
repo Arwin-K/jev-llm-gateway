@@ -26,6 +26,30 @@ make route PROMPT='Prove the twin prime conjecture'     # where it would go, and
 make chat  PROMPT='What is 7 times 8?' MODEL=auto       # route, then answer; the route is printed to stderr
 ```
 
+### Interactive terminal chat
+
+```bash
+make ui
+```
+
+A full-screen chat in your terminal (Textual, MIT). Every message is routed before it is answered:
+- each reply carries a route badge: tier, model, `P(correct) >= threshold`, decision time, and a yellow *would escalate (frontier off)* flag when applicable;
+- answers stream in as Markdown, and a status bar shows the router, target, frontier status, sticky tier, and how many turns stayed local.
+
+Conversations are **sticky**: once a thread has used the 7B or the frontier model, follow-ups ("make it shorter") stay there even if the router would pick a cheaper tier, because the cheaper model never saw the earlier context. `/clear` or `Ctrl+L` starts fresh.
+
+| Command | Effect |
+|---|---|
+| `/model auto\|small\|medium\|frontier` | route automatically, or pin a tier |
+| `/target 0.90\|0.95` | switch the kept-accuracy target live |
+| `/why` | explain the last decision (probabilities, threshold, sticky override) |
+| `/stats` | where this session's turns went, share kept off the frontier |
+| `/clear`, `/help`, `/quit` | new conversation, command list, exit |
+
+The router is scored on the newest user message; the whole conversation is sent to the chosen model and counts toward its context limit (4,096 tokens locally by default). The router loads before the screen opens. Inside the UI a decision has measured 125–310 ms, against about 10 ms in isolation.
+
+![Router chat](figures/ui/router-chat-20261130.svg)
+
 Settings in `.env.laya`:
 
 | Variable | Meaning |

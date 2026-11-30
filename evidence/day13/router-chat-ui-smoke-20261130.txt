@@ -1,0 +1,31 @@
+Run ID: router-chat-ui-smoke-20261130
+Date: 2026-11-30T16:45:33-0500 America/Toronto; Mac15,6 M3 Pro; .venv-laya with textual 8.2.8 (MIT), vegaml 0.20.5
+Router: success-cascade, artifact runs/success-router-20261130, target 0.90; frontier disabled; Ollama loopback.
+
+1) Headless drive of the real app (Textual run_test, 120x40) with the real router and real Ollama streaming;
+   driver: scratchpad ui_e2e.py (warm_up before the app starts, as laya_gateway.ui.app.run does).
+--- 'What is 15% of 240? Answer briefly.' (3.8s incl. first 7B load)
+[route] medium qwen2.5:7b · P(medium correct)=0.793 >= 0.671 · 125 ms
+[answer] 36
+--- 'Now double it.' (1.0s)
+[route] medium qwen2.5:7b · P(medium correct)=0.707 >= 0.671 · 309 ms
+[answer] 72        (follow-up used the conversation context)
+--- '/stats'
+2 turn(s): small 0, medium 2, frontier 0; kept off the frontier: 2/2 (100%); routing decision: median 309 ms
+STATUS: router: success-cascade (target 0.90) | small: qwen2.5:1.5b | medium: qwen2.5:7b | frontier: off | mode: auto | sticky: medium | kept local 2/2
+Screenshot: docs/figures/ui/router-chat-20261130.svg
+
+2) Bugs found by the real run and fixed before commit:
+   - Loading torch/transformers after Textual took over the terminal failed in torch's multiprocessing
+     resource tracker (ValueError: bad value(s) in fds_to_keep). The router now loads before the UI starts.
+   - Textual draws on stderr; the first make target redirected stderr to a log, which would have shown a blank
+     terminal. The redirect was removed.
+
+3) Real launch through make ui in an emulated terminal (script -q, 25 s limit, then stopped):
+   4 Open router chat
+   6 Ready. Each message is routed
+   4 router: success-cascade (target 0.90)
+   (no 'Router unavailable' or 'Traceback' lines)
+
+Decision latency inside the UI (125-309 ms) is higher than the 10 ms isolated measurement; not investigated further.
+Frontier escalation inside the UI is covered by offline tests (tests/test_ui_session.py) only.
