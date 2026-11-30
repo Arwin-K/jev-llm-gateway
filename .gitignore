@@ -1,5 +1,6 @@
 .venv/
 .venv-laya/
+.venv-laya-vega/
 .uv-cache/
 __pycache__/
 .pytest_cache/

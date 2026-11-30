@@ -36,15 +36,15 @@ def _discrimination(pids, scores, positives, index, repetitions, seed):
     return out
 
 
-def summarize(probe_path, split, index, outcomes, prompt_chars=None, *, repetitions=2000, seed=31):
+def summarize(probe_path, split, index, outcomes, prompt_chars=None, *, repetitions=2000, seed=31,
+              probe='laya-success-probe', question_version='laya-generator-success-v1'):
     rows = read_jsonl(probe_path)
     ids = [row['prompt_id'] for row in rows]
     if len(ids) != len(set(ids)):
         raise ValueError(f'duplicate prompt ID in {probe_path}')
     if any(pid not in index or index[pid]['split'] != split for pid in ids):
         raise ValueError(f'probe records in {probe_path} do not match {split} split')
-    if any(row.get('probe') != 'laya-success-probe' or
-           row.get('question_version') != 'laya-generator-success-v1' for row in rows):
+    if any(row.get('probe') != probe or row.get('question_version') != question_version for row in rows):
         raise ValueError(f'unexpected probe identity in {probe_path}')
     scored = [row for row in rows if row['status'] == 'scored']
     if any(row['probability_event'] != EVENT for row in scored):
@@ -133,28 +133,38 @@ def build(args):
         raise ValueError('unexpected MBPP reclassification evidence')
     override = [{'prompt_id': 'mbpp:401', 'tier': 'medium', 'outcome': 'incorrect'}]
     validation_outcomes = load_outcomes(args.validation_results, 'validation', override)
-    train_outcomes = load_outcomes(args.train_results, 'train')
-    inputs = [args.index, args.manifest, args.rescore, args.pilot_probe, args.train_probe,
-              args.validation_probe, *args.train_results, *args.validation_results]
-    return {
-        'run_id': 'laya-success-probe-audit-20261129',
-        'probe': {'name': 'laya-success-probe', 'version': '1', 'question_version': 'laya-generator-success-v1',
-                  'probability_event': EVENT, 'decision_model': 'typed-decisions', 'laya_package': '0.5.2',
-                  'eligible_tiers': list(TIERS)},
-        'train_pilot': summarize(args.pilot_probe, 'train', index, train_outcomes, repetitions=0),
-        'train': summarize(args.train_probe, 'train', index, train_outcomes, chars, repetitions=args.repetitions),
+    train_outcomes = load_outcomes(args.train_results, 'train') if args.train_results else None
+    identity = {'probe': args.probe_name, 'question_version': args.question_version}
+    inputs = [args.index, args.manifest, args.rescore, args.validation_probe, *args.validation_results]
+    report = {
+        'run_id': args.run_id,
+        'probe': {'name': args.probe_name, 'question_version': args.question_version,
+                  'probability_event': EVENT, 'eligible_tiers': list(TIERS)},
+    }
+    if args.pilot_probe:
+        report['train_pilot'] = summarize(args.pilot_probe, 'train', index, train_outcomes,
+                                          repetitions=0, **identity)
+        inputs.append(args.pilot_probe)
+    if args.train_probe:
+        report['train'] = summarize(args.train_probe, 'train', index, train_outcomes, chars,
+                                    repetitions=args.repetitions, **identity)
+        inputs.append(args.train_probe)
+    if args.train_probe or args.pilot_probe:
+        inputs.extend(args.train_results)
+    report |= {
         'validation': summarize(args.validation_probe, 'validation', index, validation_outcomes, chars,
-                                repetitions=args.repetitions),
+                                repetitions=args.repetitions, **identity),
         'validation_small_share_sweep': small_share_sweep(args.validation_probe, validation_outcomes),
         'classification_override': override[0] | {'source': str(args.rescore)},
         'input_sha256': {str(path): sha256(path) for path in inputs},
         'limits': [
-            'Laya answered success questions only; every outcome is a saved, independently scored local answer.',
+            'The decision model answered success questions only; every outcome is a saved, independently scored local answer.',
             'Calibration uses equal-width 10-bin ECE and Brier on the defined success event; parse errors count as not correct.',
-            'The small-share sweep is descriptive; no laya-threshold operating point is selected because local capacity costs are unknown.',
+            'The small-share sweep is descriptive; no operating point is selected because local capacity costs are unknown.',
             'Frontier is ineligible and absent; this is not a three-tier, DistilBERT, or held-out test result.',
         ],
     }
+    return report
 
 
 def main(argv=None):
@@ -163,14 +173,19 @@ def main(argv=None):
     parser.add_argument('--manifest', type=Path, default=Path('runs/day2-manifest.jsonl'))
     parser.add_argument('--rescore', type=Path,
                         default=Path('evidence/day8/medium-validation-code-mbpp401-rescore-20261120.json'))
-    parser.add_argument('--pilot-probe', type=Path, required=True)
-    parser.add_argument('--train-probe', type=Path, required=True)
+    parser.add_argument('--run-id', default='laya-success-probe-audit-20261129')
+    parser.add_argument('--probe-name', default='laya-success-probe')
+    parser.add_argument('--question-version', default='laya-generator-success-v1')
+    parser.add_argument('--pilot-probe', type=Path)
+    parser.add_argument('--train-probe', type=Path)
     parser.add_argument('--validation-probe', type=Path, required=True)
-    parser.add_argument('--train-results', type=Path, nargs='+', required=True)
+    parser.add_argument('--train-results', type=Path, nargs='+', default=[])
     parser.add_argument('--validation-results', type=Path, nargs='+', required=True)
     parser.add_argument('--repetitions', type=int, default=2000)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
+    if (args.pilot_probe or args.train_probe) and not args.train_results:
+        parser.error('train probes need --train-results')
     report = build(args)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('x') as stream:
