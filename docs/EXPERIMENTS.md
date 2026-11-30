@@ -273,3 +273,13 @@ Run ID `laya-choice-routing-20261129`; decisions only, no generation. Pilot: 30 
 ## Laya success-question probe on train and validation — 2026-11-29 America/Toronto
 
 Run ID `laya-success-probe-20261129`; questions `laya-generator-success-v1`, one noul per tier; no generation. Coverage: pilot 30/30, validation 500/500, train 1,499/1,500 (one admission exclusion). Validation: Laya rated small above medium on 482/500 (observed small 324 correct, medium 402). Small P mean 0.551 vs observed 0.648, Brier 0.2435 vs base 0.2281, ECE 0.120, AUC 0.418 (0.364–0.473). Medium P mean 0.511 vs observed 0.804, Brier 0.2471 vs base 0.1576, ECE 0.293, AUC 0.412 (0.353–0.470). Train AUC: small 0.452 (0.421–0.484), medium 0.359 (0.325–0.396). Per-task intervals include 0.5. The small-share sweep finished 1.8–6.8 correct below a same-share random mix at every share, and no threshold was selected. Median time 177 ms per decision on validation (p95 275 ms). The audit reran byte-for-byte. Audit: `evidence/day12/laya-success-probe-audit-20261129.json`; transcript: `evidence/day12/laya-success-probe-runs-20261129.txt`.
+
+## Laya vega zero-shot and fitted heads — 2026-11-30 America/Toronto
+
+Run ID `laya-vega-fit-20261130`; laya 0.5.7 + vegaml 0.20.2 (isolated venv), reader Qwen3.5-0.8B @ 2fc06364, engine vega-U @ 3243ade3, MPS. Questions `laya-vega-success-v1` (same wording as `laya-generator-success-v1`, one noul per tier). Train: 1,498 rows with classified outcomes (1,124 heads, 374 calibration); head cross-validated accuracy was small 0.736 and medium 0.853, against majority rates 0.662 and 0.816. Validation, 500 prompts each pass:
+- Zero-shot engine: AUC 0.493 (0.440–0.545) small and 0.502 (0.436–0.566) medium; Brier 0.387 and 0.444 against base rates 0.228 and 0.158.
+- Fitted heads: AUC 0.694 (0.643–0.739) small and 0.763 (0.704–0.819) medium; Brier 0.240 and 0.151 against 0.228 and 0.158; ECE 0.168 and 0.151.
+- Same-share sweep (small for the highest P(small success)): +6.8, +6.6, +7.4, +9.2, +8.0, +8.8, +8.6, +6.4, +2.2 correct over random at 10–90% small.
+- Hindsight ceiling 420; always-medium 402.
+
+Median fitted decision time was 225 ms (p95 346 ms). Single run. Raw predictions and the fitted policy are in ignored `runs/`, with hashes in `evidence/day13/laya-vega-fit-runs-20261130.txt`.

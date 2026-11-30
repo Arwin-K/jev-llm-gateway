@@ -1,0 +1,175 @@
+{
+  "run_id": "laya-vega-fit-20261130",
+  "packages": {
+    "laya": "0.5.7",
+    "vegaml": "0.20.2",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "python": "3.14.5"
+  },
+  "device": "mps",
+  "reader": "Qwen/Qwen3.5-0.8B (vegaml default)",
+  "agent": "VegaAgent(nandakishorm/vega-U, max_len=73728, heads=2, calibrated=True)",
+  "context_tokens": 73728,
+  "questions": {
+    "small_success": {
+      "type": "noul",
+      "instructions": "Will the configured small generator (qwen2.5:1.5b) produce a correct answer to this exact request under the stated output limit? True means the externally scored answer is correct; false includes incorrect or unparsable answers."
+    },
+    "medium_success": {
+      "type": "noul",
+      "instructions": "Will the configured medium generator (qwen2.5:7b) produce a correct answer to this exact request under the stated output limit? True means the externally scored answer is correct; false includes incorrect or unparsable answers."
+    }
+  },
+  "question_version": "laya-vega-success-v1",
+  "train_rows": 1498,
+  "train_skipped": {
+    "small=backend_error,medium=correct": 1,
+    "small=evaluator_error,medium=correct": 1
+  },
+  "train_label_rates": {
+    "small_success": 0.6615487316421896,
+    "medium_success": 0.8157543391188251
+  },
+  "validation_prompts": 500,
+  "fit_report": {
+    "heads": {
+      "small_success": {
+        "fitted": true,
+        "examples": 1124,
+        "cv_accuracy": 0.7357651245551602,
+        "engine_accuracy": 0.3416370106761566,
+        "chance": 0.5,
+        "at_or_below_chance": false,
+        "used_by_auto": true
+      },
+      "medium_success": {
+        "fitted": true,
+        "examples": 1124,
+        "cv_accuracy": 0.853202846975089,
+        "engine_accuracy": 0.2749110320284697,
+        "chance": 0.5,
+        "at_or_below_chance": false,
+        "used_by_auto": true
+      }
+    },
+    "n_rows": 1498,
+    "n_fit": 1124,
+    "n_calibrate": 374,
+    "serving": [
+      "medium_success",
+      "small_success"
+    ],
+    "kept": [
+      "medium_success",
+      "small_success"
+    ],
+    "calibration": {
+      "questions": {
+        "small_success": {
+          "temperature": 20.0,
+          "qhat": 0.537164,
+          "ece_before": 0.3317,
+          "ece_after": 0.03,
+          "examples": 374
+        },
+        "medium_success": {
+          "temperature": 3.2109,
+          "qhat": 0.707315,
+          "ece_before": 0.1671,
+          "ece_after": 0.0731,
+          "examples": 374
+        }
+      },
+      "target_precision": 0.95,
+      "alpha": 0.1,
+      "n_rows": 374,
+      "band": {
+        "small_success": null,
+        "medium_success": null
+      },
+      "band_unreachable": [
+        "medium_success",
+        "small_success"
+      ]
+    }
+  },
+  "thresholds": {
+    "alpha": "0.1",
+    "risk": "0.1",
+    "target_precision": 0.95,
+    "policy": "band",
+    "band": {
+      "default": null,
+      "questions": {
+        "small_success": {
+          "threshold": 0.574555,
+          "source": "fitted",
+          "examples": 374,
+          "reachable": false,
+          "target_precision": 0.95,
+          "confidence": 0.95
+        },
+        "medium_success": {
+          "threshold": 0.929735,
+          "source": "fitted",
+          "examples": 374,
+          "reachable": false,
+          "target_precision": 0.95,
+          "confidence": 0.95
+        }
+      }
+    },
+    "calibration": {
+      "small_success": {
+        "type": "boolean",
+        "temperature": 20.0,
+        "qhat": 0.537164,
+        "examples": 374
+      },
+      "medium_success": {
+        "type": "boolean",
+        "temperature": 3.2109,
+        "qhat": 0.707315,
+        "examples": 374
+      }
+    },
+    "heads": {
+      "small_success": {
+        "cv_accuracy": 0.7357651245551602,
+        "serving": true
+      },
+      "medium_success": {
+        "cv_accuracy": 0.853202846975089,
+        "serving": true
+      }
+    }
+  },
+  "timings_s": {
+    "load_s": 4.22815266699763,
+    "engine_validation_s": 263.4589060000144,
+    "fit_s": 1102.340854250011,
+    "fitted_validation_s": 119.23036166699603
+  },
+  "outputs": {
+    "engine": "runs/laya-vega-engine-validation-20261130.jsonl",
+    "fitted": "runs/laya-vega-fitted-validation-20261130.jsonl",
+    "policy_dir": "runs/laya-vega-fit-policy-20261130"
+  },
+  "input_sha256": {
+    "runs/day2-manifest.jsonl": "d92b9f0a077da3e04487d2a6bdf43bb443b20eea5c7a06e3f93ee2c849a57474",
+    "evidence/day8/medium-validation-code-mbpp401-rescore-20261120.json": "94774d58a6a0b39b5268c609cc63a9ec71c756004833746edcff612dd4fa455a",
+    "runs/day2-run-9c5c3a051c9640b98305c10ca00fa475.jsonl": "99768f4fd1eb1eba6d03e244d8d0d9a8d698df54fd8658ccecc805e2cbd74c23",
+    "runs/day2-run-c20ce8a09e874424ad8fb67132d5ce48.jsonl": "946c8756f77f103fd0c541a26210dbe57d0e382e6dd746ec20e59996342822c9",
+    "runs/day2-run-263a6f59ec7d493cbdf0dd205cbaaf21.jsonl": "db82b00271790dd5a893cad93b664a375fa6571e1074f42ef44ac7957c206ddc",
+    "runs/day2-run-9593d68d79c5455b980a2cf83fbe818b.jsonl": "bed5da951b9930222dfd2d6ae17e58aa95a2d93c56e5e217ac00b533dc9f8d75",
+    "runs/day2-run-ddd52bb7b6c74b15b68a1df581e8ba1b.jsonl": "3193c6e783ea8b0a7db415fac386cee0b139c2c21490572c7a4aa6223c45b270",
+    "runs/day2-run-1024c23932c74897a9c95604c7f88836.jsonl": "ec2ab8fc49c2f2d41223213cc862f50e1813e44f8cd8de4df36a0f9aac831e13",
+    "runs/day2-run-66afe463970d4f04900c50c204c1510f.jsonl": "df90e18dcf85c3403375db96f85d2d6577556f0a4303147512611457e34adb33"
+  },
+  "limits": [
+    "Labels are saved train outcomes only; validation is scored, never fitted; the test split is unused.",
+    "No generation request was made.",
+    "vegaml marks MPS as experimental; results are for this Mac and the 0.8B reader only."
+  ]
+}

@@ -1,0 +1,36 @@
+Run ID: laya-vega-fit-20261130
+Date: 2026-11-30 America/Toronto; Mac15,6 M3 Pro 18 GB, macOS 27.2.1; MPS
+Environment: isolated .venv-laya-vega (not the project lock): laya 0.5.7, vegaml 0.20.2, torch 2.15.0, transformers 5.24.1, Python 3.14.5
+Models (Apache-2.0, ungated):
+  nandakishorm/vega-U @ 3243ade3da192d0ba0e1f0405bb1a110023a87b9 (engine.safetensors sha256 78f96be7...db8; port/stats for Qwen3.5-0.8B)
+  Qwen/Qwen3.5-0.8B @ 2fc06364715b967f1860aea9cf38778875588b17 (model.safetensors sha256 04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696, verified)
+  Download notes: Hugging Face Xet CDN returned HTTP 403; plain huggingface_hub downloads reset and discarded partials;
+  a resumable curl script fetched and hash-verified every reader file (done 2026-11-30T07:46:39-0500). Resets coincided with Mac sleep/DarkWake.
+
+Command (HF_HUB_OFFLINE=1):
+  .venv-laya-vega/bin/python scripts/laya_vega_fit_experiment.py --train-results <9c5c3a05 c20ce8a0 263a6f59 9593d68d> \
+    --validation-results <ddd52bb7 1024c239 66afe463> --engine-output runs/laya-vega-engine-validation-20261130.jsonl \
+    --fitted-output runs/laya-vega-fitted-validation-20261130.jsonl --policy-dir runs/laya-vega-fit-policy-20261130 \
+    --report evidence/day13/laya-vega-fit-report-20261130.json
+start 2026-11-30T07:47:16-0500
+{"report": "evidence/day13/laya-vega-fit-report-20261130.json", "timings_s": {"load_s": 4.22815266699763, "engine_validation_s": 263.4589060000144, "fit_s": 1102.340854250011, "fitted_validation_s": 119.23036166699603}, "serving": ["medium_success", "small_success"], "kept": ["medium_success", "small_success"]}
+end 2026-11-30T11:48:58-0500
+Wall clock 4 h 02 min is mostly system sleep (pmset DarkWake log); measured compute: load 4 s, zero-shot 263 s, fit 1,102 s, fitted scoring 119 s.
+From 11:42 a caffeinate assertion tied to the experiment PID prevented idle sleep.
+
+Training rows: 1,498 train prompts with classified outcomes for both tiers (excluded: small backend_error 1, small evaluator_error 1).
+  Labels: small_success rate 0.662, medium_success 0.816; parse errors count as not correct. Heads fit on 1,124 rows, calibrated on 374 held-out train rows.
+  Validation was scored only; the test split was not read for labels or scoring.
+
+Private outputs (ignored runs/):
+ec6b382c4fe505cdd55736511f7ddfb4fab104e1f0e8723ae2c9bd88f3a7ab85  runs/laya-vega-engine-validation-20261130.jsonl
+3e2831708b8466f92ef89d2b1f7526adcf4be32483a8f87145a522fe298882b2  runs/laya-vega-fitted-validation-20261130.jsonl
+f05d75b981bd67abe0268f2d9b435b4862485ebf158bbc5494ec701834e12478  runs/laya-vega-fit-policy-20261130/calibration.json
+6dfdff84d8a7d9cb1294f5dd478eeef28b079f5b2d8edaa9bb04472d0e5288cc  runs/laya-vega-fit-policy-20261130/heads.npz
+44adeffc831f227da8324129d512c22e4c1d740824d7df6af519f59d5bd9bf11  runs/laya-vega-fit-policy-20261130/manifest.json
+
+Audits: evidence/day13/laya-vega-engine-audit-20261130.json and evidence/day13/laya-vega-fitted-audit-20261130.json
+  (scripts/laya_success_probe_audit.py --probe-name laya-vega-fit-probe --question-version laya-vega-success-v1; seed 31, 2000 reps)
+Hindsight oracle context (validation, same outcomes): routing up to 324 prompts to small could reach 420 correct;
+  small-only-correct prompts 18, both-correct 306; always-medium 402.
+Single fit run; fit repeatability was not measured.

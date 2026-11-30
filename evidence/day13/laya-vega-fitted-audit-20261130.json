@@ -1,0 +1,438 @@
+{
+  "run_id": "laya-vega-fitted-audit-20261130",
+  "probe": {
+    "name": "laya-vega-fit-probe",
+    "question_version": "laya-vega-success-v1",
+    "probability_event": "specified generator answer externally scores correct",
+    "eligible_tiers": [
+      "small",
+      "medium"
+    ]
+  },
+  "validation": {
+    "split": "validation",
+    "attempted": 500,
+    "scored": 500,
+    "errors": {},
+    "decision_duration_ms": {
+      "first": 226.7448340426199,
+      "median_after_first": 224.90749997086823,
+      "p95_after_first": 346.1958750267513
+    },
+    "usage_totals": {
+      "input_tokens": 234536,
+      "output_tokens": 0
+    },
+    "per_tier": {
+      "small": {
+        "probability": {
+          "min": 0.45783,
+          "median": 0.517441,
+          "max": 0.578064
+        },
+        "calibration": {
+          "event": "specified generator answer externally scores correct",
+          "count": 500,
+          "expected": 500,
+          "missing": 0,
+          "binning": "equal width, [lower,upper), final bin closed",
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 82,
+              "mean_probability": 0.4899145609756098,
+              "event_rate": 0.3780487804878049
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 418,
+              "mean_probability": 0.5219842057416268,
+              "event_rate": 0.7009569377990431
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            }
+          ],
+          "ece": 0.167967192,
+          "brier": 0.239994010033752,
+          "observed_success_rate": 0.648,
+          "mean_probability": 0.516724784,
+          "constant_base_rate_brier": 0.228096
+        },
+        "success_discrimination": {
+          "all": {
+            "n": 500,
+            "positives": 324,
+            "auc": 0.693655303030303,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.6432615872664564,
+                0.738979871582137
+              ]
+            }
+          },
+          "choice": {
+            "n": 200,
+            "positives": 116,
+            "auc": 0.6962746305418719,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.6174809080447745,
+                0.766508720637161
+              ]
+            }
+          },
+          "code": {
+            "n": 80,
+            "positives": 33,
+            "auc": 0.693745970341715,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.5659340659340659,
+                0.8050314465408805
+              ]
+            }
+          },
+          "math": {
+            "n": 220,
+            "positives": 175,
+            "auc": 0.6591746031746032,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.5581811672037236,
+                0.7511446886446886
+              ]
+            }
+          }
+        },
+        "prompt_length_comparator_auc": 0.4931257014590348
+      },
+      "medium": {
+        "probability": {
+          "min": 0.260071,
+          "median": 0.684586,
+          "max": 0.900493
+        },
+        "calibration": {
+          "event": "specified generator answer externally scores correct",
+          "count": 500,
+          "expected": 500,
+          "missing": 0,
+          "binning": "equal width, [lower,upper), final bin closed",
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "mean_probability": null,
+              "event_rate": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 1,
+              "mean_probability": 0.260071,
+              "event_rate": 1.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 5,
+              "mean_probability": 0.3575416,
+              "event_rate": 0.0
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 47,
+              "mean_probability": 0.45104002127659576,
+              "event_rate": 0.3829787234042553
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 76,
+              "mean_probability": 0.5560610657894737,
+              "event_rate": 0.6973684210526315
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 134,
+              "mean_probability": 0.6500850746268657,
+              "event_rate": 0.8656716417910447
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 163,
+              "mean_probability": 0.7492733865030675,
+              "event_rate": 0.8957055214723927
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 73,
+              "mean_probability": 0.8329231095890411,
+              "event_rate": 0.9178082191780822
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 1,
+              "mean_probability": 0.900493,
+              "event_rate": 1.0
+            }
+          ],
+          "ece": 0.15103806999999997,
+          "brier": 0.15092702092750201,
+          "observed_success_rate": 0.804,
+          "mean_probability": 0.672908286,
+          "constant_base_rate_brier": 0.157584
+        },
+        "success_discrimination": {
+          "all": {
+            "n": 500,
+            "positives": 402,
+            "auc": 0.7630977764240024,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.7043626089455033,
+                0.8190368490732568
+              ]
+            }
+          },
+          "choice": {
+            "n": 200,
+            "positives": 150,
+            "auc": 0.6793333333333333,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.586025138532234,
+                0.7647144522144522
+              ]
+            }
+          },
+          "code": {
+            "n": 80,
+            "positives": 45,
+            "auc": 0.7136507936507936,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.5873629916183107,
+                0.8170961659333752
+              ]
+            }
+          },
+          "math": {
+            "n": 220,
+            "positives": 207,
+            "auc": 0.4975845410628019,
+            "bootstrap": {
+              "repetitions": 2000,
+              "seed": 31,
+              "valid_repetitions": 2000,
+              "ci95": [
+                0.34134615384615385,
+                0.6596060943887031
+              ]
+            }
+          }
+        },
+        "prompt_length_comparator_auc": 0.4882221545334552
+      }
+    },
+    "tier_ordering": {
+      "joined_both_tiers_classified": 500,
+      "laya_rates_medium_above_small": 448,
+      "laya_rates_small_above_medium": 52,
+      "observed_small_correct": 324,
+      "observed_medium_correct": 402,
+      "auc_small_minus_medium_probability_for_small_correct_and_medium_not": 0.7139234670355002
+    }
+  },
+  "validation_small_share_sweep": {
+    "n": 500,
+    "always_small_correct": 324,
+    "always_medium_correct": 402,
+    "rows": [
+      {
+        "small_share": 0.1,
+        "small_routed": 50,
+        "threshold_equivalent": 0.539615,
+        "correct": 401,
+        "same_share_random_expected_correct": 394.2,
+        "difference": 6.8
+      },
+      {
+        "small_share": 0.2,
+        "small_routed": 100,
+        "threshold_equivalent": 0.531044,
+        "correct": 393,
+        "same_share_random_expected_correct": 386.4,
+        "difference": 6.6
+      },
+      {
+        "small_share": 0.3,
+        "small_routed": 150,
+        "threshold_equivalent": 0.526102,
+        "correct": 386,
+        "same_share_random_expected_correct": 378.6,
+        "difference": 7.4
+      },
+      {
+        "small_share": 0.4,
+        "small_routed": 200,
+        "threshold_equivalent": 0.521606,
+        "correct": 380,
+        "same_share_random_expected_correct": 370.8,
+        "difference": 9.2
+      },
+      {
+        "small_share": 0.5,
+        "small_routed": 250,
+        "threshold_equivalent": 0.517667,
+        "correct": 371,
+        "same_share_random_expected_correct": 363.0,
+        "difference": 8.0
+      },
+      {
+        "small_share": 0.6,
+        "small_routed": 300,
+        "threshold_equivalent": 0.510931,
+        "correct": 364,
+        "same_share_random_expected_correct": 355.2,
+        "difference": 8.8
+      },
+      {
+        "small_share": 0.7,
+        "small_routed": 350,
+        "threshold_equivalent": 0.50653,
+        "correct": 356,
+        "same_share_random_expected_correct": 347.4,
+        "difference": 8.6
+      },
+      {
+        "small_share": 0.8,
+        "small_routed": 400,
+        "threshold_equivalent": 0.502428,
+        "correct": 346,
+        "same_share_random_expected_correct": 339.6,
+        "difference": 6.4
+      },
+      {
+        "small_share": 0.9,
+        "small_routed": 450,
+        "threshold_equivalent": 0.494571,
+        "correct": 334,
+        "same_share_random_expected_correct": 331.8,
+        "difference": 2.2
+      }
+    ],
+    "note": "Descriptive; no threshold is selected because local capacity costs are unknown."
+  },
+  "classification_override": {
+    "prompt_id": "mbpp:401",
+    "tier": "medium",
+    "outcome": "incorrect",
+    "source": "evidence/day8/medium-validation-code-mbpp401-rescore-20261120.json"
+  },
+  "input_sha256": {
+    "docs/day2-manifest-index.jsonl": "e21746f34cff571d4993d4731797621c60ba69ffb599ea8a5f74faca4251c4da",
+    "runs/day2-manifest.jsonl": "d92b9f0a077da3e04487d2a6bdf43bb443b20eea5c7a06e3f93ee2c849a57474",
+    "evidence/day8/medium-validation-code-mbpp401-rescore-20261120.json": "94774d58a6a0b39b5268c609cc63a9ec71c756004833746edcff612dd4fa455a",
+    "runs/laya-vega-fitted-validation-20261130.jsonl": "3e2831708b8466f92ef89d2b1f7526adcf4be32483a8f87145a522fe298882b2",
+    "runs/day2-run-ddd52bb7b6c74b15b68a1df581e8ba1b.jsonl": "3193c6e783ea8b0a7db415fac386cee0b139c2c21490572c7a4aa6223c45b270",
+    "runs/day2-run-1024c23932c74897a9c95604c7f88836.jsonl": "ec2ab8fc49c2f2d41223213cc862f50e1813e44f8cd8de4df36a0f9aac831e13",
+    "runs/day2-run-66afe463970d4f04900c50c204c1510f.jsonl": "df90e18dcf85c3403375db96f85d2d6577556f0a4303147512611457e34adb33"
+  },
+  "limits": [
+    "The decision model answered success questions only; every outcome is a saved, independently scored local answer.",
+    "Calibration uses equal-width 10-bin ECE and Brier on the defined success event; parse errors count as not correct.",
+    "The small-share sweep is descriptive; no operating point is selected because local capacity costs are unknown.",
+    "Frontier is ineligible and absent; this is not a three-tier, DistilBERT, or held-out test result."
+  ]
+}

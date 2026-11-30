@@ -38,6 +38,8 @@ All figures below are as published, not reproduced here unless stated.
 3. A real Jev comparison would be cheap but is paid and external. The four Laya runs above used about 1.85M input tokens by Laya's tokenizer; at the listed price that is on the order of $0.10 (Jev's tokenizer will differ). It would send public benchmark prompts to TypeSafe through OpenRouter. It also conflicts with the current project instruction to remove active Jev provider integration, so it needs an explicit user decision and positive caps.
 4. Other open-weight decision models, including the already-integrated Strands Decider, are lower-effort comparisons than building a new pruned model.
 
+**Follow-up, 2026-11-30.** Laya 0.5.7's open `fit` (vegaml, Apache-2.0; per-question logistic heads over a frozen Qwen3.5-0.8B reader) was trained on 1,498 train outcomes and scored on validation. The zero-shot engine had no signal (AUC 0.49/0.50). The fitted heads reached small-success AUC 0.694 (0.643–0.739) and medium-success AUC 0.763 (0.704–0.819), versus 0.49 for prompt length, and beat a same-share random router at every share. Laya's open adaptation path therefore works on this task, though the gain is modest. vegaml's commercial continuous learning was not used. See `evidence/day13/laya-vega-fitted-audit-20261130.json`.
+
 ## Sources
 
 Read:
