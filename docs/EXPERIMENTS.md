@@ -298,3 +298,11 @@ Validation results, scored once per head:
 Within-task small AUC: tuned 0.53–0.67, reference 0.66–0.73.
 
 A discarded first sweep (l2 10 and 100) diverged and was not committed. Hashes for the private features and predictions are in `evidence/day13/laya-vega-sweep-runs-20261130.txt`.
+
+## Warm local tier latency — 2026-11-30 America/Toronto
+
+Run ID `local-tier-latency-20261130` (`scripts/local_tier_latency.py`): 30 train prompts per tier after 2 warm-up requests, sent sequentially one tier at a time to loopback Ollama with `max_tokens` 512 and temperature 0. Answers were neither scored nor saved; validation and test were untouched.
+- `qwen2.5:1.5b`: mean 1.49 s, median 1.72 s, p90 3.19 s, median 172 completion tokens, about 9.9 ms per token.
+- `qwen2.5:7b`: mean 3.65 s, median 2.73 s, p90 7.16 s, median 73 completion tokens, about 37.1 ms per token.
+
+Mean time ratio is 2.46× (medium over small). The first attempt was refused because the restricted shell blocked loopback; the recorded run is the second attempt. Evidence: `evidence/day13/local-tier-latency-20261130.json`.

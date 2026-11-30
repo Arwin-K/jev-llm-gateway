@@ -1,0 +1,31 @@
+{
+  "run_id": "local-tier-latency-20261130",
+  "split_used": "train",
+  "prompts": 30,
+  "warmup": 2,
+  "max_tokens": 512,
+  "order": "sequential, one tier at a time",
+  "tiers": {
+    "small": {
+      "model": "qwen2.5:1.5b",
+      "n": 30,
+      "median_s": 1.7240543754887767,
+      "mean_s": 1.4860726416421433,
+      "p90_s": 3.1902149579836987,
+      "total_s": 44.5821792492643,
+      "median_completion_tokens": 172.0,
+      "seconds_per_completion_token": 0.009931427767713143
+    },
+    "medium": {
+      "model": "qwen2.5:7b",
+      "n": 30,
+      "median_s": 2.7283038125315215,
+      "mean_s": 3.6544384444966758,
+      "p90_s": 7.161100041994359,
+      "total_s": 109.63315333490027,
+      "median_completion_tokens": 73.0,
+      "seconds_per_completion_token": 0.03708834686566315
+    }
+  },
+  "medium_over_small_mean_time": 2.4591250401181197
+}
