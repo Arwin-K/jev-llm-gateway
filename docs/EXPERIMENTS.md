@@ -334,3 +334,17 @@ Train-chosen thresholds, keep-on-medium result on validation:
 | DistilBERT | 95% | 0.432 | 0.944 | 0.568 |
 
 Serving latency: DistilBERT 10.3 ms median at batch 1 on MPS; vega about 0.12 s per question (cached-feature extraction rate).
+
+## Laya vega learning curve — 2026-11-30 America/Toronto
+
+Run ID `laya-vega-learning-curve-20261130` (`scripts/laya_vega_learning_curve.py`, 37 s on CPU from cached features). Heads use the AURC-selected settings (small k=32/l2=0.1, medium k=64/l2=0.01). Each train fraction uses 10 group-aware random subsamples; 100% is a single fit. All results are on validation and are diagnostic only: nothing was selected and the test split was not read. The run was watched live through a monitor that posted one summary per fraction.
+
+| Train rows | Medium AURC | Kept local at 90% | Kept local at 95% | Small AURC |
+|---|---|---|---|---|
+| 150 | 0.108 ± 0.012 | 0.563 ± 0.147 | 0.071 ± 0.068 | 0.248 ± 0.018 |
+| 374 | 0.090 ± 0.008 | 0.672 ± 0.059 | 0.278 ± 0.098 | 0.229 ± 0.011 |
+| 749 | 0.086 ± 0.005 | 0.693 ± 0.027 | 0.208 ± 0.073 | 0.215 ± 0.007 |
+| 1,124 | 0.083 ± 0.004 | 0.716 ± 0.015 | 0.168 ± 0.044 | 0.212 ± 0.006 |
+| 1,498 | 0.079 | 0.726 | 0.200 | 0.207 |
+
+For reference, a perfect medium router keeps 84.6% local at 95% (oracle AURC about 0.02), and random ordering gives AURC 0.196. The curve still improves slowly at 90% (about +1 point per extra 375 rows at the top end). Coverage at 95% shows no upward trend from 374 rows on and sits far below the 84.6% ceiling. Evidence: `evidence/day13/laya-vega-learning-curve-20261130.json`.
