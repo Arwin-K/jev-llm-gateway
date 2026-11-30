@@ -2,7 +2,8 @@ UV ?= uv
 PYTHON ?= .venv/bin/python
 
 .PHONY: setup-test verify test compile build setup-figures figures \
-	laya-config setup-laya doctor-local chat
+	laya-config setup-laya doctor-local chat \
+	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit
 
 # Install the locked, offline test environment without optional model stacks.
 setup-test:
@@ -50,3 +51,42 @@ chat:
 	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
 	@test -n "$(PROMPT)" || { echo "Usage: make chat PROMPT='your question' [MODEL=auto|small|medium]"; exit 2; }
 	@set -a; . ./.env.laya; set +a; .venv-laya/bin/laya-gateway chat --model '$(if $(MODEL),$(MODEL),auto)' '$(PROMPT)'
+
+# ---------------------------------------------------------------------------
+# Laya example-learning (vega fit) experiments: isolated venv, offline models, train-only selection.
+# See docs/LAYA_VEGA_TRAINING.md. Keep the Mac awake and plugged in; caffeinate holds idle sleep.
+VEGA_PYTHON ?= .venv-laya-vega/bin/python
+RUN ?= $(shell date +%Y%m%d)
+TRAIN_RESULTS ?= runs/day2-run-9c5c3a051c9640b98305c10ca00fa475.jsonl runs/day2-run-c20ce8a09e874424ad8fb67132d5ce48.jsonl \
+	runs/day2-run-263a6f59ec7d493cbdf0dd205cbaaf21.jsonl runs/day2-run-9593d68d79c5455b980a2cf83fbe818b.jsonl
+VALIDATION_RESULTS ?= runs/day2-run-ddd52bb7b6c74b15b68a1df581e8ba1b.jsonl \
+	runs/day2-run-1024c23932c74897a9c95604c7f88836.jsonl runs/day2-run-66afe463970d4f04900c50c204c1510f.jsonl
+FEATURES ?= runs/laya-vega-features-$(RUN).npz
+SWEEP_REPORT ?= evidence/laya-vega-sweep-$(RUN).json
+
+# Exact hashed environment that produced the 2026-11-30 results (Apple Silicon, macOS 14+).
+setup-laya-vega:
+	$(UV) venv .venv-laya-vega --python 3.14
+	$(UV) pip install --python $(VEGA_PYTHON) --require-hashes -r requirements/laya-vega.txt
+
+# Resumable, hash-verified model download (~1.8 GB, Apache-2.0); safe to re-run.
+fetch-laya-vega:
+	bash scripts/fetch_laya_vega_models.sh
+
+# One frozen-reader pass over train + validation (~10 min awake on an M3 Pro).
+laya-vega-features:
+	HF_HUB_OFFLINE=1 caffeinate -i $(VEGA_PYTHON) scripts/laya_vega_features.py --output $(FEATURES)
+
+# Seconds: select head settings on train folds only, then score validation once.
+laya-vega-sweep:
+	$(VEGA_PYTHON) scripts/laya_vega_head_sweep.py --features $(FEATURES) --train-results $(TRAIN_RESULTS) \
+		--tuned-output runs/laya-vega-tuned-validation-$(RUN).jsonl \
+		--reference-output runs/laya-vega-reference-validation-$(RUN).jsonl \
+		--report $(SWEEP_REPORT) --run-id laya-vega-sweep-$(RUN)
+
+# Audit one validation prediction file: make laya-vega-audit PREDICTIONS=runs/... AUDIT=evidence/...json
+laya-vega-audit:
+	@test -n "$(PREDICTIONS)" -a -n "$(AUDIT)" || { echo "Usage: make laya-vega-audit PREDICTIONS=<runs file> AUDIT=<evidence json>"; exit 2; }
+	$(PYTHON) scripts/laya_success_probe_audit.py --run-id $(notdir $(basename $(AUDIT))) \
+		--probe-name laya-vega-fit-probe --question-version laya-vega-success-v1 \
+		--validation-probe $(PREDICTIONS) --validation-results $(VALIDATION_RESULTS) --output $(AUDIT)

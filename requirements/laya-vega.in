@@ -1,0 +1,4 @@
+# Isolated Laya example-learning (vega fit) experiment environment.
+# Kept out of the project lock: laya 0.5.7/vegaml need Transformers 5.x and differ from the CLI runtime pin.
+laya==0.5.7
+vegaml==0.20.2
