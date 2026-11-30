@@ -1,48 +1,8 @@
 #!/bin/bash
 # Resumable, hash-verified download of the pinned models used by the Laya vega fit experiment.
-#
-# Hugging Face's Xet CDN returned HTTP 403 on this network and huggingface_hub discarded partial
-# files on connection resets, so this uses `curl -C -` and writes the standard HF cache layout
-# (blobs/ + snapshots/<rev>/ symlinks + refs/main). Afterwards, run with HF_HUB_OFFLINE=1.
-# All three repositories are Apache-2.0 and ungated. Total about 1.8 GB.
+# All repositories are Apache-2.0 and ungated. Total about 1.8 GB. Afterwards run with HF_HUB_OFFLINE=1.
 set -euo pipefail
-
-HUB="${HF_HUB_CACHE:-$HOME/.cache/huggingface/hub}"
-TMP="${TMPDIR:-/tmp}/laya-vega-model-download"
-
-fetch_repo() {  # repo revision < "file size kind hash" lines
-  local repo="$1" rev="$2"
-  local cache="$HUB/models--${repo//\//--}"
-  mkdir -p "$TMP/$repo" "$cache/blobs" "$cache/snapshots/$rev" "$cache/refs"
-  while read -r f size kind hash; do
-    [ -z "$f" ] && continue
-    local snap="$cache/snapshots/$rev/$f" out="$TMP/$repo/$f"
-    # -L: the snapshot entry is a symlink; compare the size of the blob it points to.
-    if [ -f "$snap" ] && [ "$(stat -L -f%z "$snap" 2>/dev/null || stat -L -c%s "$snap")" -eq "$size" ]; then
-      echo "cached  $repo/$f"; continue
-    fi
-    mkdir -p "$(dirname "$out")" "$(dirname "$snap")"
-    for attempt in $(seq 1 300); do
-      have=$(stat -f%z "$out" 2>/dev/null || stat -c%s "$out" 2>/dev/null || echo 0)
-      [ "$have" -ge "$size" ] && break
-      curl -sS -L --connect-timeout 30 --speed-limit 1024 --speed-time 120 -C - -o "$out" \
-        "https://huggingface.co/$repo/resolve/$rev/$f" \
-        || echo "$(date '+%H:%M:%S') resume $repo/$f at $(stat -f%z "$out" 2>/dev/null || echo 0) bytes"
-      sleep 3
-    done
-    have=$(stat -f%z "$out" 2>/dev/null || stat -c%s "$out")
-    [ "$have" -eq "$size" ] || { echo "FAIL size $repo/$f: $have != $size"; exit 1; }
-    if [ "$kind" = lfs ]; then got=$(shasum -a 256 "$out" | cut -d' ' -f1); else got=$(git hash-object "$out"); fi
-    [ "$got" = "$hash" ] || { echo "FAIL hash $repo/$f: $got != $hash"; exit 1; }
-    [ -f "$cache/blobs/$hash" ] || mv "$out" "$cache/blobs/$hash"
-    rm -f "$out"
-    depth=$(echo "$f" | tr -cd '/' | wc -c | tr -d ' ')
-    up=$(printf '../%.0s' $(seq 1 $((depth + 2))))
-    ln -sf "${up}blobs/$hash" "$snap"
-    echo "ok      $repo/$f ($size bytes, $kind $hash)"
-  done
-  printf '%s' "$rev" > "$cache/refs/main"  # no trailing newline: huggingface_hub reads it verbatim
-}
+source "$(dirname "$0")/hf_fetch_lib.sh"
 
 # vega-U engine for the default 0.8B reader: exactly vegaml's runtime allow-list at the repo root.
 fetch_repo nandakishorm/vega-U 3243ade3da192d0ba0e1f0405bb1a110023a87b9 <<'EOF'

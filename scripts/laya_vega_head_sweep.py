@@ -3,8 +3,10 @@
 Runs in `.venv-laya-vega` (needs numpy + vegaml). Reads the feature cache written by
 `laya_vega_features.py`, so no model is loaded. For each success question it:
 1. builds group-aware 5-fold splits of the train rows;
-2. scores every (PCA k, L2) setting by out-of-fold log loss using vegaml's own `TTTHead`;
-3. picks the lowest out-of-fold log loss, then fits one temperature on those out-of-fold logits;
+2. scores every (PCA k, L2) setting out of fold using vegaml's own `TTTHead`;
+3. picks the setting by the pre-registered rule (docs/DECISIONS.md, 2026-11-30): lowest
+   out-of-fold AURC, the keep-on-cheaper-model risk–coverage area (``--selection log_loss`` reproduces
+   the first sweep), then fits one temperature on those out-of-fold predictions;
 4. refits the chosen head on all train rows and scores validation once.
 vegaml's default (k=128, l2=0.01) is scored the same way as a reference. Validation never
 influences selection; the held-out test split is never read. Records use the success-probe
@@ -21,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from laya_vega_fit_experiment import (CLASSIFIED, EVENT, PROBE, QUESTION_VERSION, TIERS,  # noqa: E402
                                       load_outcomes, read_jsonl, sha256)
+from risk_coverage import aurc  # noqa: E402
 
 DEFAULT_K = (8, 16, 32, 64, 128, 256)
 # vegaml's head uses plain gradient descent with lr=1.0; L2 >= 10 diverged on 2026-11-30, so the
@@ -101,6 +104,8 @@ def main(argv=None):
     parser.add_argument('--reference-output', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--run-id', required=True)
+    parser.add_argument('--selection', choices=('aurc', 'log_loss'), default='aurc',
+                        help='out-of-fold selection metric; aurc is the pre-registered rule')
     args = parser.parse_args(argv)
     for path in (args.tuned_output, args.reference_output):
         if not path.resolve().is_relative_to(Path('runs').resolve()):
@@ -134,14 +139,17 @@ def main(argv=None):
                 with np.errstate(over='ignore', invalid='ignore'):
                     oof = oof_predictions(TTTHead, X, y, rows_folds, k, l2, args.folds)
                 grid.append({'k': k, 'l2': l2, 'diverged': oof is None,
-                             'oof_log_loss': None if oof is None else log_loss(oof, y), '_oof': oof})
+                             'oof_log_loss': None if oof is None else log_loss(oof, y),
+                             'oof_aurc': None if oof is None else aurc(oof, y), '_oof': oof})
                 print(f'{time.strftime("%H:%M:%S")} {qid} k={k} l2={l2} '
                       f'oof_log_loss={"diverged" if oof is None else round(grid[-1]["oof_log_loss"], 4)}', flush=True)
         base_rate = sum(y) / len(y)
         valid = [r for r in grid if not r['diverged']]
         if not valid:
             raise RuntimeError(f'every head setting diverged for {qid}')
-        best = min(valid, key=lambda r: (r['oof_log_loss'], r['k'], -r['l2']))
+        metric = 'oof_aurc' if args.selection == 'aurc' else 'oof_log_loss'
+        # Ties go to the simpler head: fewer PCA components, then stronger L2.
+        best = min(valid, key=lambda r: (r[metric], r['k'], -r['l2']))
         ref = next((r for r in grid if (r['k'], r['l2']) == REFERENCE), None)
         if ref is None or ref['diverged']:
             raise RuntimeError('the vegaml reference head (k=128, l2=0.01) must be in the grid and converge')
@@ -155,6 +163,7 @@ def main(argv=None):
                 raise RuntimeError(f'final {name} head diverged for {qid}')
             val_probs[name][tier] = apply_temperature(batch_true_probability(head, data[f'validation__{qid}']), t)
             chosen[name] = {'k': row['k'], 'l2': row['l2'], 'temperature': t,
+                            'oof_aurc': row['oof_aurc'],
                             'oof_log_loss_raw': row['oof_log_loss'],
                             'oof_log_loss_calibrated': log_loss(calibrated, y)}
         selection[qid] = {'train_rows': len(y), 'train_success_rate': base_rate,
@@ -177,7 +186,8 @@ def main(argv=None):
 
     report = {'run_id': args.run_id, 'features': str(args.features), 'features_sha256': sha256(args.features),
               'folds': args.folds, 'fold_rule': 'sha256(group_id) mod folds', 'selection_metric':
-              'out-of-fold log loss on train; temperature fit on the same out-of-fold predictions',
+              f'out-of-fold {args.selection} on train (ties: smaller k, larger l2); '
+              'temperature fit on the same out-of-fold predictions',
               'reference': {'k': REFERENCE[0], 'l2': REFERENCE[1]}, 'questions': selection,
               'outputs': {'tuned': str(args.tuned_output), 'reference': str(args.reference_output)},
               'train_results_sha256': {str(p): sha256(p) for p in args.train_results},
