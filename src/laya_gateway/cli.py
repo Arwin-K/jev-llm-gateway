@@ -12,6 +12,7 @@ def main(argv=None):
     chat.add_argument("--model", choices=("small", "medium", "frontier", "auto"), default="auto")
     chat.add_argument("--max-tokens", type=int)
     chat.add_argument("--show-route", action="store_true", help="print the routing decision to stderr")
+    sub.add_parser("ui", help="interactive terminal chat that routes every message (needs the ui extra)")
     route = sub.add_parser("route", help="show where auto routing would send a prompt, without generating")
     route.add_argument("prompt")
     route.add_argument("--max-tokens", type=int)
@@ -74,6 +75,13 @@ def main(argv=None):
             print(describe_route(result.tier, result.model, result.decision), file=sys.stderr)
         print(result.answer)
         return 0
+    elif args.command == "ui":
+        from .config import from_env
+        try:
+            from .ui.app import run
+        except ImportError:
+            parser.error("the terminal UI needs the ui extra: uv sync --extra ui (make setup-laya includes it)")
+        return run(from_env())
     elif args.command == "route":
         from .chat import decide
         from .config import from_env

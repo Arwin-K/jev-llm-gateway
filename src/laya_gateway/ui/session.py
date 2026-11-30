@@ -1,0 +1,237 @@
+"""Multi-turn routed chat session: the logic behind the terminal UI, with no UI dependency.
+
+Each user turn is routed, then streamed from the chosen backend:
+- In `auto` mode the configured router decides, and a thread never moves down once it has
+  escalated (sticky floor): after a prompt needs the 7B or frontier, follow-ups such as "make it
+  shorter" stay there. `/clear` resets it.
+- `/model small|medium|frontier` pins a tier until `/model auto`.
+- Frontier calls require the user's frontier model to be enabled and reserve the per-process budget.
+The router and any Laya runtime are loaded once per session and reused for every turn.
+"""
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from dataclasses import dataclass, field, replace
+
+from ..budget import BudgetExceeded, FrontierBudget
+from ..config import Settings
+from ..routing.admission import request_for
+from ..routing.contracts import Decision, RoutingError, require_eligible
+from ..transport import BackendTransport
+
+ORDER = ('small', 'medium', 'frontier')
+TARGETS = ('0.90', '0.95')
+HELP = """Commands:
+  /model auto|small|medium|frontier   route automatically, or pin a tier
+  /target 0.90|0.95                   kept-accuracy target for the success router
+  /why                                explain the last routing decision
+  /stats                              where this session's turns went
+  /clear                              start a new conversation (resets the sticky tier)
+  /help                               this list
+  /quit                               leave"""
+
+
+@dataclass
+class Turn:
+    tier: str
+    model: str
+    decision: Decision | None
+    sticky_from: str | None
+    decision_ms: float | None
+    generation_s: float = 0.0
+
+
+@dataclass
+class Stats:
+    turns: list[Turn] = field(default_factory=list)
+
+    def summary(self, frontier_enabled: bool) -> str:
+        if not self.turns:
+            return 'No turns yet.'
+        n = len(self.turns)
+        counts = {t: sum(x.tier == t for x in self.turns) for t in ORDER}
+        local = counts['small'] + counts['medium']
+        would = sum(1 for x in self.turns if x.decision and x.decision.fallback_reason)
+        routed = [x.decision_ms for x in self.turns if x.decision_ms is not None]
+        lines = [f'{n} turn(s): small {counts["small"]}, medium {counts["medium"]}, frontier {counts["frontier"]}',
+                 f'kept off the frontier: {local}/{n} ({100 * local / n:.0f}%)']
+        if would:
+            lines.append(f'{would} turn(s) would have escalated but no frontier model is enabled')
+        if routed:
+            lines.append(f'routing decision: median {sorted(routed)[len(routed) // 2]:.0f} ms')
+        if not frontier_enabled:
+            lines.append('frontier: disabled (set it up in .env.laya to escalate)')
+        return '\n'.join(lines)
+
+
+def parse_sse_line(line: str) -> str | None:
+    """Text delta from one OpenAI-compatible SSE line, '' for the end marker, None to skip."""
+    line = line.strip()
+    if not line.startswith('data:'):
+        return None
+    data = line[5:].strip()
+    if data == '[DONE]':
+        return ''
+    try:
+        delta = json.loads(data)['choices'][0].get('delta', {}).get('content')
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+    return delta or None
+
+
+class ChatSession:
+    def __init__(self, settings: Settings, *, transport: BackendTransport | None = None,
+                 router=None, runtime=None, budget: FrontierBudget | None = None):
+        self.settings = settings
+        self.transport = transport or BackendTransport(settings.timeout_seconds)
+        self._router = router
+        self._runtime = runtime
+        self._owns_runtime = runtime is None
+        self.budget = budget or FrontierBudget(settings)
+        self.messages: list[dict] = []
+        self.mode = 'auto'
+        self.floor: str | None = None
+        self.stats = Stats()
+        self.last: Turn | None = None
+
+    # ---------------------------------------------------------------- configuration
+    def header(self) -> str:
+        s = self.settings
+        router = s.router_policy + (f' (target {s.router_target})' if s.router_policy == 'success-cascade' else '')
+        frontier = s.frontier.model if s.frontier_enabled else 'off'
+        return (f'router: {router} | small: {s.small.model} | medium: {s.medium.model} | '
+                f'frontier: {frontier} | mode: {self.mode}' + (f' | sticky: {self.floor}' if self.floor else ''))
+
+    def router(self):
+        if self.settings.router_policy == 'success-cascade' and self._router is None:
+            from ..routing.success_router import build
+            self._router = build(self.settings)
+        return self._router
+
+    async def warm_up(self):
+        """Load the router (or Laya runtime) before the first turn so the UI stays responsive."""
+        if self.settings.router_policy == 'success-cascade':
+            self.router()
+        elif self.settings.router_policy == 'laya-choice':
+            from ..routing.laya_runtime import LayaRuntime
+            self._runtime = self._runtime or LayaRuntime(self.settings)
+            await self._runtime.initialize()
+        else:
+            raise ValueError('the terminal UI supports router policies success-cascade and laya-choice')
+
+    def command(self, text: str) -> str:
+        """Handle a slash command; returns the message to show."""
+        parts = text.strip().split()
+        name, args = parts[0].lower(), parts[1:]
+        if name == '/help':
+            return HELP
+        if name == '/model':
+            if len(args) != 1 or args[0] not in ('auto', *ORDER):
+                return 'usage: /model auto|small|medium|frontier'
+            if args[0] == 'frontier' and not self.settings.frontier_enabled:
+                return 'frontier is not enabled: set its model, API key, rates and positive caps in .env.laya'
+            self.mode = args[0]
+            return f'mode: {self.mode}'
+        if name == '/target':
+            if self.settings.router_policy != 'success-cascade':
+                return 'targets apply to the success-cascade router'
+            if len(args) != 1 or args[0] not in TARGETS:
+                return 'usage: /target 0.90|0.95'
+            self.settings = replace(self.settings, router_target=args[0])
+            router = self.router()
+            router.target, router.thresholds = args[0], router.manifest.thresholds_for(args[0])
+            return f'target: {args[0]} (thresholds {", ".join(f"{t} >= {v:.3f}" for t, v in router.thresholds.items() if v is not None)})'
+        if name == '/why':
+            return self.explain(self.last)
+        if name == '/stats':
+            return self.stats.summary(self.settings.frontier_enabled)
+        if name == '/clear':
+            self.messages, self.floor = [], None
+            return 'new conversation'
+        return f'unknown command {name}; /help lists commands'
+
+    @staticmethod
+    def explain(turn: Turn | None) -> str:
+        if turn is None:
+            return 'no routing decision yet'
+        if turn.decision is None:
+            return f'{turn.tier} ({turn.model}) was pinned with /model'
+        d = turn.decision
+        probs = ', '.join(f'P({k} correct)={v:.3f}' for k, v in d.probabilities.items())
+        lines = [f'{turn.tier} ({turn.model}) via {d.policy} in {d.duration_ms:.0f} ms', probs,
+                 f'reason: {d.raw_value}' if isinstance(d.raw_value, str) else f'reason: {d.policy} choice']
+        if turn.sticky_from:
+            lines.append(f'router chose {turn.sticky_from}; kept on {turn.tier} because this conversation '
+                         'already escalated (sticky tier; /clear resets)')
+        if d.fallback_reason:
+            lines.append('note: would escalate to a frontier model if one were enabled')
+        return '\n'.join(lines)
+
+    # ---------------------------------------------------------------- one turn
+    async def _route(self, limit: int) -> tuple[str, Decision | None, str | None]:
+        messages = tuple(self.messages)
+        request = request_for(self.settings, messages, limit, uuid.uuid4().hex)
+        if self.mode != 'auto':
+            if self.mode not in request.eligible_tiers:
+                raise RoutingError(f'{self.mode} cannot take this conversation (context or frontier settings); '
+                                   'try /clear or another /model')
+            return self.mode, None, None
+        if self.settings.router_policy == 'success-cascade':
+            decision = require_eligible(await self.router().decide(request), request)
+        else:
+            from ..routing.laya_choice import LayaChoiceRouter
+            if self._runtime is None:
+                await self.warm_up()
+            local = replace(request, eligible_tiers=tuple(t for t in request.eligible_tiers if t != 'frontier'))
+            decision = require_eligible(await LayaChoiceRouter(self.settings, self._runtime).decide(local), local)
+        tier, sticky_from = decision.tier, None
+        if self.floor and ORDER.index(self.floor) > ORDER.index(tier) and self.floor in request.eligible_tiers:
+            tier, sticky_from = self.floor, decision.tier
+        return tier, decision, sticky_from
+
+    async def send(self, text: str):
+        """Async generator of UI events: ('route', Turn), ('text', chunk), ('done', Turn), ('error', message)."""
+        limit = self.settings.max_output_tokens
+        self.messages.append({'role': 'user', 'content': text})
+        try:
+            tier, decision, sticky_from = await self._route(limit)
+            if tier == 'frontier':
+                if not self.settings.frontier_enabled:
+                    raise RoutingError('frontier is not enabled')
+                await self.budget.reserve(self.messages, limit)
+        except (RoutingError, BudgetExceeded, ValueError) as exc:
+            self.messages.pop()
+            yield 'error', str(exc)
+            return
+        backend = self.settings.backend(tier)
+        turn = Turn(tier, backend.model, decision, sticky_from, decision.duration_ms if decision else None)
+        yield 'route', turn
+        payload = {'model': backend.model, 'messages': list(self.messages), 'max_tokens': limit, 'stream': True}
+        started, parts = time.perf_counter(), []
+        try:
+            async with self.transport.stream(backend, payload) as response:
+                async for line in response.aiter_lines():
+                    chunk = parse_sse_line(line)
+                    if chunk == '':
+                        break
+                    if chunk:
+                        parts.append(chunk)
+                        yield 'text', chunk
+        except Exception as exc:  # network, HTTP status, or provider errors end this turn only
+            self.messages.pop()
+            yield 'error', f'{tier} ({backend.model}) failed: {type(exc).__name__}: {exc}'
+            return
+        turn.generation_s = time.perf_counter() - started
+        self.messages.append({'role': 'assistant', 'content': ''.join(parts)})
+        if self.mode == 'auto' and (self.floor is None or ORDER.index(tier) > ORDER.index(self.floor)):
+            self.floor = tier if tier != 'small' else self.floor
+        self.last = turn
+        self.stats.turns.append(turn)
+        yield 'done', turn
+
+    async def close(self):
+        if self._runtime is not None and self._owns_runtime:
+            self._runtime.close()
+        await self.transport.close()

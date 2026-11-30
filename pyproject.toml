@@ -19,6 +19,7 @@ colab = []
 training = ["transformers>=4.50,<5", "datasets>=3,<5", "accelerate>=1,<2", "torch>=2.6,<3"]
 embeddings = ["sentence-transformers>=3,<6", "faiss-cpu>=1.9,<2"]
 laya = ["laya==0.5.2"]
+ui = ["textual>=8.2,<9"]
 
 [project.scripts]
 laya-gateway = "laya_gateway.cli:main"
