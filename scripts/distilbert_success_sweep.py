@@ -111,6 +111,7 @@ def main(argv=None):
     parser.add_argument('--model-dir', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--run-id', required=True)
+    parser.add_argument('--oof-output', type=Path, help='optional runs/ file: calibrated out-of-fold train predictions')
     args = parser.parse_args(argv)
     for path in (args.validation_output, args.model_dir):
         if not path.resolve().is_relative_to(Path('runs').resolve()):
@@ -185,6 +186,13 @@ def main(argv=None):
         timings.append((time.perf_counter() - t0) * 1000)
     timings.sort()
 
+    if args.oof_output:
+        if not args.oof_output.resolve().is_relative_to(Path('runs').resolve()):
+            raise SystemExit('out-of-fold predictions must be under runs/')
+        oof_cal = [[apply_temperature([p[i]], temperatures[t])[0] for i, t in enumerate(TIERS)] for p in oof]
+        with args.oof_output.open('x') as stream:
+            for rec in records([r['prompt_id'] for r in train], oof_cal, 'train', 'selected-oof'):
+                stream.write(json.dumps(rec, sort_keys=True) + '\n')
     args.validation_output.unlink()
     with args.validation_output.open('x') as stream:
         for rec in records([r['prompt_id'] for r in validation], calibrated, 'validation', 'selected'):

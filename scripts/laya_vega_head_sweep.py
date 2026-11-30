@@ -104,6 +104,8 @@ def main(argv=None):
     parser.add_argument('--reference-output', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--run-id', required=True)
+    parser.add_argument('--oof-output', type=Path,
+                        help='optional runs/ file: calibrated out-of-fold train predictions of the tuned heads')
     parser.add_argument('--selection', choices=('aurc', 'log_loss'), default='aurc',
                         help='out-of-fold selection metric; aurc is the pre-registered rule')
     args = parser.parse_args(argv)
@@ -128,7 +130,7 @@ def main(argv=None):
     rows_folds = [fold_of(index[train_ids[i]]['group_id'], args.folds) for i in keep]
 
     started = time.perf_counter()
-    selection, val_probs = {}, {'tuned': {}, 'reference': {}}
+    selection, val_probs, oof_probs = {}, {'tuned': {}, 'reference': {}}, {}
     for tier in TIERS:
         qid = f'{tier}_success'
         X = data[f'train__{qid}'][keep]
@@ -157,6 +159,8 @@ def main(argv=None):
         for name, row in (('tuned', best), ('reference', ref)):
             t = fit_temperature(row['_oof'], y)
             calibrated = apply_temperature(row['_oof'], t)
+            if name == 'tuned':
+                oof_probs[tier] = calibrated
             head = TTTHead(['false', 'true'], k=row['k'], l2=row['l2']).fit(
                 X, ['true' if v else 'false' for v in y])
             if not finite_head(head):
@@ -184,6 +188,16 @@ def main(argv=None):
                     'decision_model': 'vega-0.8b', 'decision_duration_ms': 0.0,
                     'usage': {}}, sort_keys=True) + '\n')
 
+    if args.oof_output:
+        if not args.oof_output.resolve().is_relative_to(Path('runs').resolve()):
+            raise SystemExit('out-of-fold predictions must be under runs/')
+        with args.oof_output.open('x') as stream:
+            for j, i in enumerate(keep):
+                stream.write(json.dumps({
+                    'status': 'scored', 'prompt_id': train_ids[i], 'split': 'train', 'probe': PROBE,
+                    'version': '1', 'question_version': QUESTION_VERSION, 'probability_event': EVENT,
+                    'mode': 'cached-head-tuned-oof', 'probabilities': {t: oof_probs[t][j] for t in TIERS},
+                    'decision_model': 'vega-0.8b', 'decision_duration_ms': 0.0, 'usage': {}}, sort_keys=True) + '\n')
     report = {'run_id': args.run_id, 'features': str(args.features), 'features_sha256': sha256(args.features),
               'folds': args.folds, 'fold_rule': 'sha256(group_id) mod folds', 'selection_metric':
               f'out-of-fold {args.selection} on train (ties: smaller k, larger l2); '
