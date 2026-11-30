@@ -46,6 +46,8 @@ The original end-to-end path (`scripts/laya_vega_fit_experiment.py`, about 25 mi
 | `laya-vega-sweep-20261130` | reference k=128, l2=0.01, all train, OOF temperature | **0.754 / 0.779** | Brier beats base rate for both (0.188/0.228, 0.128/0.158); routing +10.4 at 30% small |
 | `laya-vega-sweep-20261130` | train-selected k=16, l2=0.01 | 0.695 / 0.778 | best calibrated (ECE 0.036/0.024), but within-task AUC drops (math 0.53, code 0.58) and routing lift falls to +4 |
 
+| `laya-vega-sweep-aurc-20261130` | pre-registered OOF-AURC selection (small k=32/l2=0.1, medium k=64/l2=0.01) | 0.722 / 0.773 (risk–coverage AURC 0.207 / 0.079) | ties DistilBERT on keep-on-medium; see `evidence/day13/router-risk-coverage-20261130.json` |
+
 Lesson: out-of-fold log loss favors heads that mostly separate task types. For routing, select on out-of-fold *within-task* AUC or the routing sweep instead. That rule was formed after seeing validation, so confirm it on a fresh split or the frozen test.
 
 Serving cost is one frozen-reader pass per question: about 0.1–0.25 s on an M3 Pro with MPS, and roughly 3.2 GB of process memory.

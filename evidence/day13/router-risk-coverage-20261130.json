@@ -1,0 +1,1410 @@
+{
+  "run_id": "router-risk-coverage-20261130",
+  "split": "validation",
+  "metric": "keep-on-cheaper-model risk\u2013coverage",
+  "definitions": {
+    "coverage": "share of prompts kept on this tier (not escalated)",
+    "risk": "error rate (incorrect or parse error) among kept prompts",
+    "aurc_skill": "(random AURC - AURC) / (random AURC - oracle AURC)"
+  },
+  "tiers": {
+    "small": {
+      "vega_aurc_selected": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.20736197915539537,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": 0.5151063370523813,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.202,
+            "threshold": 0.7869758635011906,
+            "kept_accuracy": 0.900990099009901
+          },
+          "0.95": {
+            "coverage": 0.014,
+            "threshold": 0.8856430557646353,
+            "kept_accuracy": 1.0
+          }
+        },
+        "aurc_ci95": [
+          0.16517461231985628,
+          0.2518305920959099
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.2553589774584444,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": 0.5228456132675738,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.15,
+                "threshold": 0.7603300610778673,
+                "kept_accuracy": 0.9
+              },
+              "0.95": {
+                "coverage": 0.05,
+                "threshold": 0.8057915985931017,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.4844852211391375,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": 0.28486163391486313,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.025,
+                "threshold": 0.6828318107862337,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.025,
+                "threshold": 0.6828318107862337,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.15245121794552202,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": 0.28691153271531467,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.2863636363636364,
+                "threshold": 0.8109515525607475,
+                "kept_accuracy": 0.9047619047619048
+              },
+              "0.95": {
+                "coverage": 0.031818181818181815,
+                "threshold": 0.8856430557646353,
+                "kept_accuracy": 1.0
+              }
+            }
+          }
+        }
+      },
+      "distilbert_aurc_selected": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.2328067312370866,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": 0.42448871821696127,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.0,
+            "threshold": null,
+            "kept_accuracy": null
+          },
+          "0.95": {
+            "coverage": 0.0,
+            "threshold": null,
+            "kept_accuracy": null
+          }
+        },
+        "aurc_ci95": [
+          0.179579548606486,
+          0.28277121054662885
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.3073941608647959,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": 0.3575990242972119,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.02,
+                "threshold": 0.7815609462676916,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.02,
+                "threshold": 0.7815609462676916,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.5377643071616618,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": 0.13753163266945018,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.19744021782078772,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": 0.03913243560194422,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          }
+        }
+      },
+      "vega_k128_default": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.1903616392764905,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": 0.5756504647480755,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.084,
+            "threshold": 0.8375457700512547,
+            "kept_accuracy": 0.9047619047619048
+          },
+          "0.95": {
+            "coverage": 0.048,
+            "threshold": 0.8564679491187456,
+            "kept_accuracy": 0.9583333333333334
+          }
+        },
+        "aurc_ci95": [
+          0.15028612398329477,
+          0.2313636324814681
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.2386086204388316,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": 0.5760392253648247,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.16,
+                "threshold": 0.7386663381383037,
+                "kept_accuracy": 0.90625
+              },
+              "0.95": {
+                "coverage": 0.12,
+                "threshold": 0.7705658557412349,
+                "kept_accuracy": 0.9583333333333334
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.41586765290582284,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": 0.47460637557573904,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.075,
+                "threshold": 0.6925028706875639,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.075,
+                "threshold": 0.6925028706875639,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.13385736071593088,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": 0.38931810252074756,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.16363636363636364,
+                "threshold": 0.8400402695676499,
+                "kept_accuracy": 0.9166666666666666
+              },
+              "0.95": {
+                "coverage": 0.09545454545454546,
+                "threshold": 0.8588373226656172,
+                "kept_accuracy": 0.9523809523809523
+              }
+            }
+          }
+        }
+      },
+      "vega_k16_logloss": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.23802706783525304,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": 0.40589728252419116,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.01,
+            "threshold": 0.8708957509023071,
+            "kept_accuracy": 1.0
+          },
+          "0.95": {
+            "coverage": 0.01,
+            "threshold": 0.8708957509023071,
+            "kept_accuracy": 1.0
+          }
+        },
+        "aurc_ci95": [
+          0.18958303346845237,
+          0.287226256959854
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.3207819266404259,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": 0.31508389350424587,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.01,
+                "threshold": 0.855207044338204,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.01,
+                "threshold": 0.855207044338204,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.5552282754330072,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": 0.08923939158109088,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.18803909953523523,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": 0.09090955016569478,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.022727272727272728,
+                "threshold": 0.8708957509023071,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.022727272727272728,
+                "threshold": 0.8708957509023071,
+                "kept_accuracy": 1.0
+              }
+            }
+          }
+        }
+      },
+      "vega_agent_fit": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.22586771730695754,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": 0.44920096211681654,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.054,
+            "threshold": 0.545802,
+            "kept_accuracy": 0.9259259259259259
+          },
+          "0.95": {
+            "coverage": 0.022,
+            "threshold": 0.553292,
+            "kept_accuracy": 1.0
+          }
+        },
+        "aurc_ci95": [
+          0.18123397797344182,
+          0.27393485916506116
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.2683583087865385,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": 0.48156402223159567,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.105,
+                "threshold": 0.546329,
+                "kept_accuracy": 0.9047619047619048
+              },
+              "0.95": {
+                "coverage": 0.055,
+                "threshold": 0.553292,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.4226282760747326,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": 0.4559115612639066,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0375,
+                "threshold": 0.522993,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.0375,
+                "threshold": 0.522993,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.12589508483688577,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": 0.43317072280008895,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.2318181818181818,
+                "threshold": 0.528293,
+                "kept_accuracy": 0.9019607843137255
+              },
+              "0.95": {
+                "coverage": 0.15,
+                "threshold": 0.53194,
+                "kept_accuracy": 0.9696969696969697
+              }
+            }
+          }
+        }
+      },
+      "vega_zero_shot": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.34886737462574663,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": 0.011156369345115949,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.008,
+            "threshold": 0.829023,
+            "kept_accuracy": 1.0
+          },
+          "0.95": {
+            "coverage": 0.008,
+            "threshold": 0.829023,
+            "kept_accuracy": 1.0
+          }
+        },
+        "aurc_ci95": [
+          0.2903229107574812,
+          0.40697322871993474
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.42476380670445707,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": -0.015128279692574064,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.01,
+                "threshold": 0.875643,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.01,
+                "threshold": 0.875643,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.5806660712073322,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": 0.018897522699791936,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.21932834006975724,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": -0.08141745844756677,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.06363636363636363,
+                "threshold": 0.681255,
+                "kept_accuracy": 0.9285714285714286
+              },
+              "0.95": {
+                "coverage": 0.022727272727272728,
+                "threshold": 0.767275,
+                "kept_accuracy": 1.0
+              }
+            }
+          }
+        }
+      },
+      "laya052_zero_shot": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.40039420003436016,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": -0.17234859111534492,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.004,
+            "threshold": 0.6528,
+            "kept_accuracy": 1.0
+          },
+          "0.95": {
+            "coverage": 0.004,
+            "threshold": 0.6528,
+            "kept_accuracy": 1.0
+          }
+        },
+        "aurc_ci95": [
+          0.34079174353707203,
+          0.45859725910878635
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.4034617134561745,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": 0.05252014617571268,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.015,
+                "threshold": 0.6366,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.015,
+                "threshold": 0.6366,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.5631073956246662,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": 0.06745165319610592,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.1860157267786816,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": 0.10205337368105775,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.031818181818181815,
+                "threshold": 0.5977,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.031818181818181815,
+                "threshold": 0.5977,
+                "kept_accuracy": 1.0
+              }
+            }
+          }
+        }
+      },
+      "prompt_length_comparator": {
+        "n": 500,
+        "overall_accuracy": 0.648,
+        "aurc": 0.40291663682260354,
+        "random_aurc": 0.352,
+        "oracle_aurc": 0.0712074520529606,
+        "aurc_skill": -0.18133186651451663,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.0,
+            "threshold": null,
+            "kept_accuracy": null
+          },
+          "0.95": {
+            "coverage": 0.0,
+            "threshold": null,
+            "kept_accuracy": null
+          }
+        },
+        "aurc_ci95": [
+          0.3415956646116149,
+          0.4605076239492432
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.5800000000000001,
+            "aurc": 0.43354495912587754,
+            "random_aurc": 0.42,
+            "oracle_aurc": 0.10510585464681292,
+            "aurc_skill": -0.04301432505417162,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.4125,
+            "aurc": 0.618115396887778,
+            "random_aurc": 0.5875,
+            "oracle_aurc": 0.22586906555253897,
+            "aurc_skill": -0.08465923119811485,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.7954545454545454,
+            "aurc": 0.1587492711649068,
+            "random_aurc": 0.20454545454545456,
+            "oracle_aurc": 0.02297646668736602,
+            "aurc_skill": 0.25222469938721764,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.2909090909090909,
+                "threshold": -270,
+                "kept_accuracy": 0.90625
+              },
+              "0.95": {
+                "coverage": 0.004545454545454545,
+                "threshold": -157,
+                "kept_accuracy": 1.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "medium": {
+      "vega_aurc_selected": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.07944750515338957,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": 0.6652479724264777,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.726,
+            "threshold": 0.7159828585561617,
+            "kept_accuracy": 0.9008264462809917
+          },
+          "0.95": {
+            "coverage": 0.2,
+            "threshold": 0.9527640444487337,
+            "kept_accuracy": 0.95
+          }
+        },
+        "aurc_ci95": [
+          0.05584063894847932,
+          0.10449793601896891
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.12940064961476777,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": 0.5605680053524641,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.4,
+                "threshold": 0.8013124667875625,
+                "kept_accuracy": 0.9
+              },
+              "0.95": {
+                "coverage": 0.035,
+                "threshold": 0.9297804733561091,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.33636461713284616,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": 0.31513832678066656,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0625,
+                "threshold": 0.8242603849115278,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.0625,
+                "threshold": 0.8242603849115278,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.04143286253098847,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": 0.30883932631762995,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": 0.6649313773854936,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.4,
+                "threshold": 0.9550750059012042,
+                "kept_accuracy": 0.9545454545454546
+              }
+            }
+          }
+        }
+      },
+      "distilbert_aurc_selected": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.07611928009799779,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": 0.6842445196285968,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.784,
+            "threshold": 0.6371521033861519,
+            "kept_accuracy": 0.9005102040816326
+          },
+          "0.95": {
+            "coverage": 0.366,
+            "threshold": 0.9379093616769232,
+            "kept_accuracy": 0.9508196721311475
+          }
+        },
+        "aurc_ci95": [
+          0.052175026959513426,
+          0.10448709533154373
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.1160282614426961,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": 0.6227253299190734,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.55,
+                "threshold": 0.7456952005586374,
+                "kept_accuracy": 0.9
+              },
+              "0.95": {
+                "coverage": 0.21,
+                "threshold": 0.893745933353087,
+                "kept_accuracy": 0.9523809523809523
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.3237770009920029,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": 0.35436139764196234,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.05,
+                "threshold": 0.6686123405937292,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.05,
+                "threshold": 0.6686123405937292,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.04401449507536762,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": 0.2636865596681512,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": 0.7670168417240225,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.8318181818181818,
+                "threshold": 0.9379093616769232,
+                "kept_accuracy": 0.9508196721311475
+              }
+            }
+          }
+        }
+      },
+      "vega_k128_default": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.08770597210884132,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": 0.6181110286425144,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.74,
+            "threshold": 0.6666284310212244,
+            "kept_accuracy": 0.9
+          },
+          "0.95": {
+            "coverage": 0.138,
+            "threshold": 0.9523187551108607,
+            "kept_accuracy": 0.9565217391304348
+          }
+        },
+        "aurc_ci95": [
+          0.05989525724480981,
+          0.11796704351187177
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.1415922251917488,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": 0.5038993153349685,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.4,
+                "threshold": 0.787777152681788,
+                "kept_accuracy": 0.9
+              },
+              "0.95": {
+                "coverage": 0.02,
+                "threshold": 0.9689544298895583,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.30058661547493853,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": 0.4266227475480176,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0625,
+                "threshold": 0.7809407863634741,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.0625,
+                "threshold": 0.7809407863634741,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.0522812376489222,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": 0.11910118899341537,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": 0.5277293133412192,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.37272727272727274,
+                "threshold": 0.9443664634422134,
+                "kept_accuracy": 0.9512195121951219
+              }
+            }
+          }
+        }
+      },
+      "vega_k16_logloss": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.09209442268039932,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": 0.5930630204581776,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.732,
+            "threshold": 0.7039231061935425,
+            "kept_accuracy": 0.9016393442622951
+          },
+          "0.95": {
+            "coverage": 0.044,
+            "threshold": 0.9770973920822144,
+            "kept_accuracy": 0.9545454545454546
+          }
+        },
+        "aurc_ci95": [
+          0.06122327508756263,
+          0.12524255778004842
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.13243486812482794,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": 0.5464643985539632,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.565,
+                "threshold": 0.7652223706245422,
+                "kept_accuracy": 0.9026548672566371
+              },
+              "0.95": {
+                "coverage": 0.07,
+                "threshold": 0.9035352468490601,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.4538951314340386,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": -0.05108730635111931,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.06933844885046896,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": -0.17922952377637313,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": 0.8403385281562805,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.1,
+                "threshold": 0.9770973920822144,
+                "kept_accuracy": 0.9545454545454546
+              }
+            }
+          }
+        }
+      },
+      "vega_agent_fit": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.09043151595607352,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": 0.6025544116819174,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.68,
+            "threshold": 0.624594,
+            "kept_accuracy": 0.9
+          },
+          "0.95": {
+            "coverage": 0.28,
+            "threshold": 0.756539,
+            "kept_accuracy": 0.95
+          }
+        },
+        "aurc_ci95": [
+          0.06287185050768214,
+          0.11982526069082976
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.15660708432210826,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": 0.43410748306997055,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.15,
+                "threshold": 0.743802,
+                "kept_accuracy": 0.9
+              },
+              "0.95": {
+                "coverage": 0.135,
+                "threshold": 0.747698,
+                "kept_accuracy": 0.962962962962963
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.25471703932269474,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": 0.5695525617134927,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.25,
+                "threshold": 0.602132,
+                "kept_accuracy": 0.9
+              },
+              "0.95": {
+                "coverage": 0.15,
+                "threshold": 0.624594,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.052949648110034706,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": 0.10741068654666172,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": 0.453761,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.6409090909090909,
+                "threshold": 0.739301,
+                "kept_accuracy": 0.950354609929078
+              }
+            }
+          }
+        }
+      },
+      "vega_zero_shot": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.18867940463926158,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": 0.041783843641400566,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.024,
+            "threshold": 0.744543,
+            "kept_accuracy": 0.9166666666666666
+          },
+          "0.95": {
+            "coverage": 0.01,
+            "threshold": 0.821508,
+            "kept_accuracy": 1.0
+          }
+        },
+        "aurc_ci95": [
+          0.14301755864162516,
+          0.23578259521738246
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.27993297394320554,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": -0.13913397911357833,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.01,
+                "threshold": 0.873063,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.01,
+                "threshold": 0.873063,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.42322795774593863,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": 0.04447175052074281,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.06269870837261088,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": -0.06310042823077812,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": 0.058855,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.2409090909090909,
+                "threshold": 0.487364,
+                "kept_accuracy": 0.9622641509433962
+              }
+            }
+          }
+        }
+      },
+      "laya052_zero_shot": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.23626001102832542,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": -0.2297925131650668,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.004,
+            "threshold": 0.6049,
+            "kept_accuracy": 1.0
+          },
+          "0.95": {
+            "coverage": 0.004,
+            "threshold": 0.6049,
+            "kept_accuracy": 1.0
+          }
+        },
+        "aurc_ci95": [
+          0.18289861901620505,
+          0.29098848031789176
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.25559650687554203,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": -0.02601359531492227,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.01,
+                "threshold": 0.6049,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.01,
+                "threshold": 0.6049,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.3784115674556014,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": 0.18411983260688966,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0375,
+                "threshold": 0.5579,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.0375,
+                "threshold": 0.5579,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.05298833149594623,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": 0.10673411392555898,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": 0.4349,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.4863636363636364,
+                "threshold": 0.4919,
+                "kept_accuracy": 0.9532710280373832
+              }
+            }
+          }
+        }
+      },
+      "prompt_length_comparator": {
+        "n": 500,
+        "overall_accuracy": 0.804,
+        "aurc": 0.24735984849298728,
+        "random_aurc": 0.196,
+        "oracle_aurc": 0.02079842152470195,
+        "aurc_skill": -0.29314717903770815,
+        "coverage_at_accuracy": {
+          "0.90": {
+            "coverage": 0.0,
+            "threshold": null,
+            "kept_accuracy": null
+          },
+          "0.95": {
+            "coverage": 0.0,
+            "threshold": null,
+            "kept_accuracy": null
+          }
+        },
+        "aurc_ci95": [
+          0.1888593310690693,
+          0.3043249759879959
+        ],
+        "by_task": {
+          "choice": {
+            "n": 200,
+            "overall_accuracy": 0.75,
+            "aurc": 0.19742077034825756,
+            "random_aurc": 0.25,
+            "oracle_aurc": 0.03486223039182573,
+            "aurc_skill": 0.24439794903286322,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.015,
+                "threshold": -194,
+                "kept_accuracy": 1.0
+              },
+              "0.95": {
+                "coverage": 0.015,
+                "threshold": -194,
+                "kept_accuracy": 1.0
+              }
+            }
+          },
+          "code": {
+            "n": 80,
+            "overall_accuracy": 0.5625,
+            "aurc": 0.46281747899819453,
+            "random_aurc": 0.4375,
+            "oracle_aurc": 0.11657622059076564,
+            "aurc_skill": -0.07888938315758237,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              },
+              "0.95": {
+                "coverage": 0.0,
+                "threshold": null,
+                "kept_accuracy": null
+              }
+            }
+          },
+          "math": {
+            "n": 220,
+            "overall_accuracy": 0.9409090909090909,
+            "aurc": 0.05188308013973027,
+            "random_aurc": 0.05909090909090909,
+            "oracle_aurc": 0.0019153972464104809,
+            "aurc_skill": 0.12606496590327168,
+            "coverage_at_accuracy": {
+              "0.90": {
+                "coverage": 1.0,
+                "threshold": -686,
+                "kept_accuracy": 0.9409090909090909
+              },
+              "0.95": {
+                "coverage": 0.7636363636363637,
+                "threshold": -372,
+                "kept_accuracy": 0.9523809523809523
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "input_sha256": {
+    "docs/day2-manifest-index.jsonl": "e21746f34cff571d4993d4731797621c60ba69ffb599ea8a5f74faca4251c4da",
+    "evidence/day8/medium-validation-code-mbpp401-rescore-20261120.json": "94774d58a6a0b39b5268c609cc63a9ec71c756004833746edcff612dd4fa455a",
+    "runs/day2-run-ddd52bb7b6c74b15b68a1df581e8ba1b.jsonl": "3193c6e783ea8b0a7db415fac386cee0b139c2c21490572c7a4aa6223c45b270",
+    "runs/day2-run-1024c23932c74897a9c95604c7f88836.jsonl": "ec2ab8fc49c2f2d41223213cc862f50e1813e44f8cd8de4df36a0f9aac831e13",
+    "runs/day2-run-66afe463970d4f04900c50c204c1510f.jsonl": "df90e18dcf85c3403375db96f85d2d6577556f0a4303147512611457e34adb33",
+    "runs/laya-vega-tuned-validation-20261130-aurc.jsonl": "39561f950cf716da35bd18cf832fb7832e095d6ee3cfa1a9c8320ef23ed23be0",
+    "runs/distilbert-success-validation-20261130.jsonl": "91c7edcc4b26f4a2f7e2f1fb1da513c1a691be83ece9969b36d9b13ae705c06d",
+    "runs/laya-vega-reference-validation-20261130-aurc.jsonl": "3e0bb7e9f70632b74eff6396f891e5da640301265de58804355140084bbb37f7",
+    "runs/laya-vega-tuned-validation-20261130.jsonl": "8370a0b4810bca35f1ed238ce9b101fcf30edb426aa725f00f934e00bf4efdcf",
+    "runs/laya-vega-fitted-validation-20261130.jsonl": "3e2831708b8466f92ef89d2b1f7526adcf4be32483a8f87145a522fe298882b2",
+    "runs/laya-vega-engine-validation-20261130.jsonl": "ec6b382c4fe505cdd55736511f7ddfb4fab104e1f0e8723ae2c9bd88f3a7ab85",
+    "runs/laya-success-validation-20261129.jsonl": "7f4b34bb4b6626a88b138508a6f5c0b53ca6c6ac94412ab8376f6c5dd55dffe8"
+  },
+  "limits": [
+    "Coverage-at-accuracy thresholds are read off validation and are descriptive only.",
+    "Escalated prompts are assumed to go to the user's frontier model, whose answers are not measured here."
+  ]
+}

@@ -277,3 +277,29 @@ The sweep chose k=16, l2=0.01 for both questions by out-of-fold train log loss; 
 - +8.6 to +10.4 correct over a same-share random router at 20–50% small.
 
 It still falls short of the hindsight ceiling of 420 and of always-medium (402). Choosing the reference head on this evidence would make validation a selection set. No head or operating point is adopted and the CLI is unchanged. Evidence: `evidence/day13/laya-vega-sweep-20261130.json`, `evidence/day13/laya-vega-{tuned,reference}-audit-20261130.json`, and `evidence/day13/laya-vega-sweep-runs-20261130.txt`.
+
+## Router comparison on the pre-registered metric — 2026-11-30 America/Toronto
+
+The router goal and evaluation were reframed and fixed in advance (`docs/DECISIONS.md`, commit 7e35e96): an open-source, free router that users run to keep prompts off their own paid frontier API when a cheaper model will answer correctly. The metric is keep-on-cheaper-model risk–coverage (AURC); hyperparameters are selected by out-of-fold AURC on train only; validation is scored once.
+
+Two open candidates were built and selected under that rule. The first is Laya's vega heads on cached Qwen3.5-0.8B features (selected small k=32/l2=0.1, medium k=64/l2=0.01). The second is a fine-tuned DistilBERT (Apache-2.0, pinned revision) with two success outputs, selected at lr 2e-5 and 3 epochs. DistilBERT training took 24 min of cross-validation plus 2 min for the final fit on MPS.
+
+On validation the two are statistically tied:
+
+| Validation | Vega heads | DistilBERT |
+|---|---|---|
+| Keep-on-small AURC | 0.207 (0.165–0.252) | 0.233 (0.180–0.283) |
+| Keep-on-medium AURC | 0.079 (0.056–0.105) | 0.076 (0.052–0.105) |
+| Keep-on-medium AURC skill | 0.67 | 0.68 |
+
+The zero-shot routers and the prompt-length comparator score 0.19–0.25 on keep-on-medium AURC, with no skill.
+
+Thresholds were picked on train out-of-fold predictions and applied unchanged to validation.
+- **90% kept-accuracy target.** DistilBERT keeps 72.2% of prompts on the local 7B at 91.4% accuracy and escalates 27.8%. Vega keeps 69.8% at 90.3%; its cascade uses small for 9.4% at 87.2%, so local accuracy is 88.8%.
+- **95% target.** Both keep about 43–44% at 93.6–94.4%, slightly short of the target.
+
+DistilBERT never finds a train-supported small-tier threshold, so the small tier rarely helps at these targets.
+
+Serving cost differs sharply. DistilBERT takes about 10 ms per prompt on MPS with a 268 MB model. Vega takes about 0.25 s for two questions, with a 1.8 GB download and about 3.2 GB of memory. For comparison, warm local generation takes 1.49 s (small) and 3.65 s (medium) on average.
+
+Quality on escalated prompts depends on the user's frontier model, which was not measured. The held-out test has not been read; freezing one router and its operating target needs user confirmation per the pre-registration. Evidence: `evidence/day13/router-risk-coverage-20261130.json`, `evidence/day13/router-threshold-transfer-20261130.json`, `evidence/day13/distilbert-success-sweep-20261130.json`, `evidence/day13/laya-vega-sweep-aurc-20261130.json`, and `evidence/day13/router-comparison-runs-20261130.txt`.

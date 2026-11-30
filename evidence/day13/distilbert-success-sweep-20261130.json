@@ -1,0 +1,143 @@
+{
+  "run_id": "distilbert-success-sweep-20261130",
+  "base_model": "distilbert/distilbert-base-uncased",
+  "base_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "packages": {
+    "torch": "2.14.1",
+    "transformers": "4.57.6"
+  },
+  "device": "mps",
+  "max_length": 256,
+  "batch_size": 16,
+  "seed": 17,
+  "train_rows": 1498,
+  "validation_prompts": 500,
+  "folds": 5,
+  "fold_rule": "sha256(group_id) mod folds (same as the vega sweep)",
+  "selection_rule": "min mean out-of-fold AURC over tiers; ties: fewer epochs, lower lr",
+  "grid": [
+    {
+      "lr": 2e-05,
+      "epochs": 2,
+      "mean_oof_aurc": 0.15701349807999931,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2332544136780596,
+          "oof_log_loss": 0.6032432755039845
+        },
+        "medium": {
+          "oof_aurc": 0.08077258248193905,
+          "oof_log_loss": 0.41330165671063673
+        }
+      }
+    },
+    {
+      "lr": 2e-05,
+      "epochs": 3,
+      "mean_oof_aurc": 0.15280231877041045,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2239667535768215,
+          "oof_log_loss": 0.596049424978377
+        },
+        "medium": {
+          "oof_aurc": 0.08163788396399937,
+          "oof_log_loss": 0.408415473401458
+        }
+      }
+    },
+    {
+      "lr": 2e-05,
+      "epochs": 4,
+      "mean_oof_aurc": 0.153773347836963,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2252961201515052,
+          "oof_log_loss": 0.5977813751681089
+        },
+        "medium": {
+          "oof_aurc": 0.08225057552242077,
+          "oof_log_loss": 0.40751150515837353
+        }
+      }
+    },
+    {
+      "lr": 5e-05,
+      "epochs": 2,
+      "mean_oof_aurc": 0.16100942172510552,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2411071404227913,
+          "oof_log_loss": 0.6072939971584583
+        },
+        "medium": {
+          "oof_aurc": 0.08091170302741975,
+          "oof_log_loss": 0.4186715084862244
+        }
+      }
+    },
+    {
+      "lr": 5e-05,
+      "epochs": 3,
+      "mean_oof_aurc": 0.15400270336230354,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.23296937489858116,
+          "oof_log_loss": 0.5970678155340879
+        },
+        "medium": {
+          "oof_aurc": 0.07503603182602592,
+          "oof_log_loss": 0.4046875938912533
+        }
+      }
+    },
+    {
+      "lr": 5e-05,
+      "epochs": 4,
+      "mean_oof_aurc": 0.15840089187906123,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2428576617414318,
+          "oof_log_loss": 0.6095325339734533
+        },
+        "medium": {
+          "oof_aurc": 0.07394412201669064,
+          "oof_log_loss": 0.41247027614250803
+        }
+      }
+    }
+  ],
+  "selected": {
+    "lr": 2e-05,
+    "epochs": 3,
+    "temperatures": {
+      "small": 1.1331484530668263,
+      "medium": 1.0778841508846315
+    }
+  },
+  "timings_s": {
+    "cv_and_selection": 1451.5616431249655,
+    "final_fit_and_validation": 132.73375000001397
+  },
+  "serving_latency_ms_batch1": {
+    "n": 50,
+    "median": 10.281499999109656,
+    "p95": 11.007499997504056
+  },
+  "outputs": {
+    "validation": "runs/distilbert-success-validation-20261130.jsonl",
+    "model_dir": "runs/distilbert-success-model-20261130"
+  },
+  "input_sha256": {
+    "runs/day2-manifest.jsonl": "d92b9f0a077da3e04487d2a6bdf43bb443b20eea5c7a06e3f93ee2c849a57474",
+    "runs/day2-run-9c5c3a051c9640b98305c10ca00fa475.jsonl": "99768f4fd1eb1eba6d03e244d8d0d9a8d698df54fd8658ccecc805e2cbd74c23",
+    "runs/day2-run-c20ce8a09e874424ad8fb67132d5ce48.jsonl": "946c8756f77f103fd0c541a26210dbe57d0e382e6dd746ec20e59996342822c9",
+    "runs/day2-run-263a6f59ec7d493cbdf0dd205cbaaf21.jsonl": "db82b00271790dd5a893cad93b664a375fa6571e1074f42ef44ac7957c206ddc",
+    "runs/day2-run-9593d68d79c5455b980a2cf83fbe818b.jsonl": "bed5da951b9930222dfd2d6ae17e58aa95a2d93c56e5e217ac00b533dc9f8d75"
+  },
+  "limits": [
+    "Selection and temperatures use train only; validation is scored once.",
+    "Inputs are prompt text only; no task metadata.",
+    "Prompts are truncated to 256 DistilBERT tokens."
+  ]
+}

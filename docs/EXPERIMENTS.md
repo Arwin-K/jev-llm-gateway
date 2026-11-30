@@ -306,3 +306,31 @@ Run ID `local-tier-latency-20261130` (`scripts/local_tier_latency.py`): 30 train
 - `qwen2.5:7b`: mean 3.65 s, median 2.73 s, p90 7.16 s, median 73 completion tokens, about 37.1 ms per token.
 
 Mean time ratio is 2.46× (medium over small). The first attempt was refused because the restricted shell blocked loopback; the recorded run is the second attempt. Evidence: `evidence/day13/local-tier-latency-20261130.json`.
+
+## Router comparison: vega heads vs DistilBERT (pre-registered AURC) — 2026-11-30 America/Toronto
+
+Validation (500), keep-on-cheaper-model risk–coverage; AURC with 95% group bootstrap (seed 41):
+
+| Router | Small AURC | Medium AURC | Medium coverage at ≥90% (thresholds from validation) |
+|---|---|---|---|
+| vega AURC-selected | 0.2074 [0.1652, 0.2518] | 0.0794 [0.0558, 0.1045] | 0.726 |
+| DistilBERT AURC-selected | 0.2328 [0.1796, 0.2828] | 0.0761 [0.0522, 0.1045] | 0.784 |
+| vega k128 default | 0.1904 | 0.0877 | — |
+| vega k16 log-loss | 0.2380 | 0.0921 | — |
+| vega Agent.fit | 0.2259 | 0.0904 | — |
+| vega zero-shot | 0.3489 | 0.1887 | — |
+| Laya 0.5.2 zero-shot | 0.4004 | 0.2363 | — |
+| prompt length | 0.4029 | 0.2474 | — |
+
+Random AURC equals the error rate: 0.352 for small and 0.196 for medium.
+
+Train-chosen thresholds, keep-on-medium result on validation:
+
+| Router | Target | Coverage | Kept accuracy | Cascade escalated |
+|---|---|---|---|---|
+| vega | 90% | 0.698 | 0.903 | 0.302 |
+| DistilBERT | 90% | 0.722 | 0.914 | 0.278 |
+| vega | 95% | 0.440 | 0.936 | 0.560 |
+| DistilBERT | 95% | 0.432 | 0.944 | 0.568 |
+
+Serving latency: DistilBERT 10.3 ms median at batch 1 on MPS; vega about 0.12 s per question (cached-feature extraction rate).

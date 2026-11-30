@@ -1,0 +1,35 @@
+Run IDs: laya-vega-sweep-aurc-20261130, distilbert-success-sweep-20261130, router-risk-coverage-20261130, router-threshold-transfer-20261130
+Date: 2026-11-30 America/Toronto; Mac15,6 M3 Pro, MPS. Pre-registration: docs/DECISIONS.md (commit 7e35e96) before these runs.
+
+Vega AURC sweep (.venv-laya-vega, cached features runs/laya-vega-features-20261130.npz):
+  selected small k=32 l2=0.1 T=0.951 (OOF AURC 0.2100); medium k=64 l2=0.01 T=1.105 (OOF AURC 0.0702).
+  The run was regenerated with --oof-output; its selections matched the first AURC run exactly (deterministic).
+
+DistilBERT success sweep (.venv-distilbert: torch 2.14.1, transformers 4.57.6; base distilbert/distilbert-base-uncased @ 12040acc,
+  weights SHA-256 5e3f1108...0063 verified by scripts/fetch_distilbert_model.sh). max_length 256, batch 16, seed 17, AdamW, linear decay.
+start 2026-11-30T14:56:59-0500
+14:59:28 lr=2e-05 fold 1/5 done elapsed 146s
+15:01:52 lr=2e-05 fold 2/5 done elapsed 290s
+15:04:18 lr=2e-05 fold 3/5 done elapsed 436s
+15:06:41 lr=2e-05 fold 4/5 done elapsed 579s
+15:09:08 lr=2e-05 fold 5/5 done elapsed 727s
+15:11:32 lr=5e-05 fold 1/5 done elapsed 871s
+15:13:55 lr=5e-05 fold 2/5 done elapsed 1014s
+15:16:20 lr=5e-05 fold 3/5 done elapsed 1158s
+15:18:46 lr=5e-05 fold 4/5 done elapsed 1304s
+15:21:13 lr=5e-05 fold 5/5 done elapsed 1451s
+selected lr=2e-05 epochs=3 temperatures={'small': 1.1331484530668263, 'medium': 1.0778841508846315}
+{"report": "evidence/day13/distilbert-success-sweep-20261130.json", "selected": {"lr": 2e-05, "epochs": 3, "temperatures": {"small": 1.1331484530668263, "medium": 1.0778841508846315}}, "timings_s": {"cv_and_selection": 1451.5616431249655, "final_fit_and_validation": 132.73375000001397}, "latency": {"n": 50, "median": 10.281499999109656, "p95": 11.007499997504056}}
+end 2026-11-30T15:23:28-0500
+
+Private outputs (ignored runs/):
+39561f950cf716da35bd18cf832fb7832e095d6ee3cfa1a9c8320ef23ed23be0  runs/laya-vega-tuned-validation-20261130-aurc.jsonl
+7f7a3f00e74f2a44011a8b64ae0b344fbbfe3a6f8f72e34ad7048781b02626e8  runs/laya-vega-tuned-oof-train-20261130-aurc.jsonl
+3e0bb7e9f70632b74eff6396f891e5da640301265de58804355140084bbb37f7  runs/laya-vega-reference-validation-20261130-aurc.jsonl
+91c7edcc4b26f4a2f7e2f1fb1da513c1a691be83ece9969b36d9b13ae705c06d  runs/distilbert-success-validation-20261130.jsonl
+8f84528bafd3f95ee7c9814f2ff41b2f43163508379e7e4a2d521775194b0c3c  runs/distilbert-success-oof-train-20261130.jsonl
+8c6d1ca76bb47902b6fbc0506d66ad871afcc87431f20648df6572d1d917323f  runs/distilbert-success-model-20261130/model.safetensors
+
+Comparison: scripts/router_risk_coverage_audit.py (seed 41, 2000 group-bootstrap reps) -> evidence/day13/router-risk-coverage-20261130.json
+Thresholds: scripts/router_threshold_transfer.py (train OOF only, applied unchanged to validation) -> evidence/day13/router-threshold-transfer-20261130.json
+Held-out test split: not read.

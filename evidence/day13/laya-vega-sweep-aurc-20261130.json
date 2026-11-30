@@ -1,0 +1,411 @@
+{
+  "run_id": "laya-vega-sweep-aurc-20261130",
+  "features": "runs/laya-vega-features-20261130.npz",
+  "features_sha256": "2bb29d623c6f2e67afab7ccca5765a891ac109009992aefe2aff088d10b921d8",
+  "folds": 5,
+  "fold_rule": "sha256(group_id) mod folds",
+  "selection_metric": "out-of-fold aurc on train (ties: smaller k, larger l2); temperature fit on the same out-of-fold predictions",
+  "reference": {
+    "k": 128,
+    "l2": 0.01
+  },
+  "questions": {
+    "small_success": {
+      "train_rows": 1498,
+      "train_success_rate": 0.6615487316421896,
+      "constant_base_rate_log_loss": 0.6400028647836081,
+      "grid": [
+        {
+          "k": 8,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.5878861962899116,
+          "oof_aurc": 0.2234468519159794
+        },
+        {
+          "k": 8,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.5877788487077944,
+          "oof_aurc": 0.22343268923729906
+        },
+        {
+          "k": 8,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.5889533147940543,
+          "oof_aurc": 0.22299158714106834
+        },
+        {
+          "k": 8,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.6120541427099435,
+          "oof_aurc": 0.2236459702128128
+        },
+        {
+          "k": 16,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.58070959705879,
+          "oof_aurc": 0.2110937541541197
+        },
+        {
+          "k": 16,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.5804734168440042,
+          "oof_aurc": 0.21114812672301736
+        },
+        {
+          "k": 16,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.5814216443711139,
+          "oof_aurc": 0.21115392761354998
+        },
+        {
+          "k": 16,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.6076702800598517,
+          "oof_aurc": 0.21146957821399234
+        },
+        {
+          "k": 32,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.5835609994561591,
+          "oof_aurc": 0.2107108455374708
+        },
+        {
+          "k": 32,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.5828499639022772,
+          "oof_aurc": 0.21062052955235652
+        },
+        {
+          "k": 32,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.5813524108658321,
+          "oof_aurc": 0.21000525928077632
+        },
+        {
+          "k": 32,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.6060641511896186,
+          "oof_aurc": 0.21012948610648272
+        },
+        {
+          "k": 64,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.5917398872843719,
+          "oof_aurc": 0.21661128481507755
+        },
+        {
+          "k": 64,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.5898110786123866,
+          "oof_aurc": 0.21642402936098282
+        },
+        {
+          "k": 64,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.5827894097023352,
+          "oof_aurc": 0.2164723883838981
+        },
+        {
+          "k": 64,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.6042867589359701,
+          "oof_aurc": 0.21683047443735592
+        },
+        {
+          "k": 128,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.6064101844789916,
+          "oof_aurc": 0.2200575861792965
+        },
+        {
+          "k": 128,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.6016393302301781,
+          "oof_aurc": 0.21990331610671962
+        },
+        {
+          "k": 128,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.5842479774078393,
+          "oof_aurc": 0.21858726655879482
+        },
+        {
+          "k": 128,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.6015510146252309,
+          "oof_aurc": 0.21910188676010411
+        },
+        {
+          "k": 256,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.6857071686200586,
+          "oof_aurc": 0.2321604808119488
+        },
+        {
+          "k": 256,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.6651309778967939,
+          "oof_aurc": 0.2313311244555682
+        },
+        {
+          "k": 256,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.6076708210214913,
+          "oof_aurc": 0.2298738729621986
+        },
+        {
+          "k": 256,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.6038042212028633,
+          "oof_aurc": 0.2302640771045006
+        }
+      ],
+      "tuned": {
+        "k": 32,
+        "l2": 0.1,
+        "temperature": 0.951229424500714,
+        "oof_aurc": 0.21000525928077632,
+        "oof_log_loss_raw": 0.5813524108658321,
+        "oof_log_loss_calibrated": 0.581215993433461
+      },
+      "reference": {
+        "k": 128,
+        "l2": 0.01,
+        "temperature": 1.4190675485932571,
+        "oof_aurc": 0.21990331610671962,
+        "oof_log_loss_raw": 0.6016393302301781,
+        "oof_log_loss_calibrated": 0.5880499133327343
+      }
+    },
+    "medium_success": {
+      "train_rows": 1498,
+      "train_success_rate": 0.8157543391188251,
+      "constant_base_rate_log_loss": 0.4777706916540166,
+      "grid": [
+        {
+          "k": 8,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.39631014764373584,
+          "oof_aurc": 0.07417412143294852
+        },
+        {
+          "k": 8,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.3962404596670486,
+          "oof_aurc": 0.07383506715681443
+        },
+        {
+          "k": 8,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.4022243501565239,
+          "oof_aurc": 0.07290942266265381
+        },
+        {
+          "k": 8,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.44462356187419155,
+          "oof_aurc": 0.07384631240120249
+        },
+        {
+          "k": 16,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.394093350639876,
+          "oof_aurc": 0.07286634788347823
+        },
+        {
+          "k": 16,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.39356423241774585,
+          "oof_aurc": 0.07205781949540595
+        },
+        {
+          "k": 16,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.39933801953996406,
+          "oof_aurc": 0.07025459994837298
+        },
+        {
+          "k": 16,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.44310192206083804,
+          "oof_aurc": 0.07093222623992602
+        },
+        {
+          "k": 32,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.39574032518819063,
+          "oof_aurc": 0.07240180244684401
+        },
+        {
+          "k": 32,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.39401612593319457,
+          "oof_aurc": 0.07192115637093374
+        },
+        {
+          "k": 32,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.3965091126182932,
+          "oof_aurc": 0.07146639195549467
+        },
+        {
+          "k": 32,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.44032790693764534,
+          "oof_aurc": 0.0716844482474483
+        },
+        {
+          "k": 64,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.3994597044789347,
+          "oof_aurc": 0.07071820611236765
+        },
+        {
+          "k": 64,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.39587955789581325,
+          "oof_aurc": 0.07018484730600431
+        },
+        {
+          "k": 64,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.3944873946800267,
+          "oof_aurc": 0.07050737049291185
+        },
+        {
+          "k": 64,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.4384555000605251,
+          "oof_aurc": 0.07236811151938001
+        },
+        {
+          "k": 128,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.43988761866728837,
+          "oof_aurc": 0.08192261746953847
+        },
+        {
+          "k": 128,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.4269076199379213,
+          "oof_aurc": 0.08177725694630773
+        },
+        {
+          "k": 128,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.40752743290378163,
+          "oof_aurc": 0.08142795641707462
+        },
+        {
+          "k": 128,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.44064901969617803,
+          "oof_aurc": 0.08187664256636172
+        },
+        {
+          "k": 256,
+          "l2": 0.001,
+          "diverged": false,
+          "oof_log_loss": 0.6136667621497109,
+          "oof_aurc": 0.0858355145751773
+        },
+        {
+          "k": 256,
+          "l2": 0.01,
+          "diverged": false,
+          "oof_log_loss": 0.5022988703780272,
+          "oof_aurc": 0.08481300709520147
+        },
+        {
+          "k": 256,
+          "l2": 0.1,
+          "diverged": false,
+          "oof_log_loss": 0.41621831419285443,
+          "oof_aurc": 0.08487246829709409
+        },
+        {
+          "k": 256,
+          "l2": 1.0,
+          "diverged": false,
+          "oof_log_loss": 0.4381279145760742,
+          "oof_aurc": 0.0862248070639499
+        }
+      ],
+      "tuned": {
+        "k": 64,
+        "l2": 0.01,
+        "temperature": 1.1051709180756477,
+        "oof_aurc": 0.07018484730600431,
+        "oof_log_loss_raw": 0.39587955789581325,
+        "oof_log_loss_calibrated": 0.3941384145701786
+      },
+      "reference": {
+        "k": 128,
+        "l2": 0.01,
+        "temperature": 1.3165306748676215,
+        "oof_aurc": 0.08177725694630773,
+        "oof_log_loss_raw": 0.4269076199379213,
+        "oof_log_loss_calibrated": 0.41470111593560116
+      }
+    }
+  },
+  "outputs": {
+    "tuned": "runs/laya-vega-tuned-validation-20261130-aurc.jsonl",
+    "reference": "runs/laya-vega-reference-validation-20261130-aurc.jsonl"
+  },
+  "train_results_sha256": {
+    "runs/day2-run-9c5c3a051c9640b98305c10ca00fa475.jsonl": "99768f4fd1eb1eba6d03e244d8d0d9a8d698df54fd8658ccecc805e2cbd74c23",
+    "runs/day2-run-c20ce8a09e874424ad8fb67132d5ce48.jsonl": "946c8756f77f103fd0c541a26210dbe57d0e382e6dd746ec20e59996342822c9",
+    "runs/day2-run-263a6f59ec7d493cbdf0dd205cbaaf21.jsonl": "db82b00271790dd5a893cad93b664a375fa6571e1074f42ef44ac7957c206ddc",
+    "runs/day2-run-9593d68d79c5455b980a2cf83fbe818b.jsonl": "bed5da951b9930222dfd2d6ae17e58aa95a2d93c56e5e217ac00b533dc9f8d75"
+  },
+  "elapsed_s": 219.53547920798883,
+  "limits": [
+    "Selection and calibration use train only; validation is scored once per head.",
+    "decision_duration_ms is 0 because features were cached; serving cost is the feature pass (~0.15-0.25 s per question on this Mac)."
+  ]
+}

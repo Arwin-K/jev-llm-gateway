@@ -1,0 +1,204 @@
+{
+  "run_id": "router-threshold-transfer-20261130",
+  "threshold_source": "train out-of-fold predictions only",
+  "targets": [
+    0.9,
+    0.95
+  ],
+  "routers": {
+    "vega": {
+      "0.90": {
+        "per_tier": {
+          "small": {
+            "threshold": 0.8333591198125065,
+            "train_oof_coverage": 0.11348464619492657,
+            "train_oof_kept_accuracy": 0.9,
+            "validation": {
+              "n": 500,
+              "kept": 47,
+              "coverage": 0.094,
+              "kept_accuracy": 0.8723404255319149
+            }
+          },
+          "medium": {
+            "threshold": 0.7375105645601968,
+            "train_oof_coverage": 0.7229639519359146,
+            "train_oof_kept_accuracy": 0.9002770083102493,
+            "validation": {
+              "n": 500,
+              "kept": 349,
+              "coverage": 0.698,
+              "kept_accuracy": 0.9025787965616046
+            }
+          }
+        },
+        "cascade_validation": {
+          "n": 500,
+          "small": {
+            "share": 0.094,
+            "count": 47,
+            "kept_accuracy": 0.8723404255319149
+          },
+          "medium": {
+            "share": 0.604,
+            "count": 302,
+            "kept_accuracy": 0.890728476821192
+          },
+          "frontier": {
+            "share": 0.302,
+            "count": 151
+          },
+          "local_share": 0.698,
+          "local_kept_accuracy": 0.8882521489971347,
+          "always_medium_accuracy": 0.804
+        }
+      },
+      "0.95": {
+        "per_tier": {
+          "small": {
+            "threshold": 0.877942345920197,
+            "train_oof_coverage": 0.024699599465954607,
+            "train_oof_kept_accuracy": 0.972972972972973,
+            "validation": {
+              "n": 500,
+              "kept": 11,
+              "coverage": 0.022,
+              "kept_accuracy": 0.9090909090909091
+            }
+          },
+          "medium": {
+            "threshold": 0.882669499009508,
+            "train_oof_coverage": 0.48598130841121495,
+            "train_oof_kept_accuracy": 0.9505494505494505,
+            "validation": {
+              "n": 500,
+              "kept": 220,
+              "coverage": 0.44,
+              "kept_accuracy": 0.9363636363636364
+            }
+          }
+        },
+        "cascade_validation": {
+          "n": 500,
+          "small": {
+            "share": 0.022,
+            "count": 11,
+            "kept_accuracy": 0.9090909090909091
+          },
+          "medium": {
+            "share": 0.418,
+            "count": 209,
+            "kept_accuracy": 0.9330143540669856
+          },
+          "frontier": {
+            "share": 0.56,
+            "count": 280
+          },
+          "local_share": 0.44,
+          "local_kept_accuracy": 0.9318181818181818,
+          "always_medium_accuracy": 0.804
+        }
+      }
+    },
+    "distilbert": {
+      "0.90": {
+        "per_tier": {
+          "small": {
+            "threshold": 0.8285537281920528,
+            "train_oof_coverage": 0.0026702269692923898,
+            "train_oof_kept_accuracy": 1.0,
+            "validation": {
+              "n": 500,
+              "kept": 0,
+              "coverage": 0.0,
+              "kept_accuracy": null
+            }
+          },
+          "medium": {
+            "threshold": 0.6705803455285885,
+            "train_oof_coverage": 0.7169559412550067,
+            "train_oof_kept_accuracy": 0.9003724394785847,
+            "validation": {
+              "n": 500,
+              "kept": 361,
+              "coverage": 0.722,
+              "kept_accuracy": 0.9141274238227147
+            }
+          }
+        },
+        "cascade_validation": {
+          "n": 500,
+          "small": {
+            "share": 0.0,
+            "count": 0,
+            "kept_accuracy": null
+          },
+          "medium": {
+            "share": 0.722,
+            "count": 361,
+            "kept_accuracy": 0.9141274238227147
+          },
+          "frontier": {
+            "share": 0.278,
+            "count": 139
+          },
+          "local_share": 0.722,
+          "local_kept_accuracy": 0.9141274238227147,
+          "always_medium_accuracy": 0.804
+        }
+      },
+      "0.95": {
+        "per_tier": {
+          "small": {
+            "threshold": 0.8285537281920528,
+            "train_oof_coverage": 0.0026702269692923898,
+            "train_oof_kept_accuracy": 1.0,
+            "validation": {
+              "n": 500,
+              "kept": 0,
+              "coverage": 0.0,
+              "kept_accuracy": null
+            }
+          },
+          "medium": {
+            "threshold": 0.9158518858780303,
+            "train_oof_coverage": 0.438584779706275,
+            "train_oof_kept_accuracy": 0.9512937595129376,
+            "validation": {
+              "n": 500,
+              "kept": 216,
+              "coverage": 0.432,
+              "kept_accuracy": 0.9444444444444444
+            }
+          }
+        },
+        "cascade_validation": {
+          "n": 500,
+          "small": {
+            "share": 0.0,
+            "count": 0,
+            "kept_accuracy": null
+          },
+          "medium": {
+            "share": 0.432,
+            "count": 216,
+            "kept_accuracy": 0.9444444444444444
+          },
+          "frontier": {
+            "share": 0.568,
+            "count": 284
+          },
+          "local_share": 0.432,
+          "local_kept_accuracy": 0.9444444444444444,
+          "always_medium_accuracy": 0.804
+        }
+      }
+    }
+  },
+  "input_sha256": {
+    "runs/laya-vega-tuned-oof-train-20261130-aurc.jsonl": "7f7a3f00e74f2a44011a8b64ae0b344fbbfe3a6f8f72e34ad7048781b02626e8",
+    "runs/laya-vega-tuned-validation-20261130-aurc.jsonl": "39561f950cf716da35bd18cf832fb7832e095d6ee3cfa1a9c8320ef23ed23be0",
+    "runs/distilbert-success-oof-train-20261130.jsonl": "8f84528bafd3f95ee7c9814f2ff41b2f43163508379e7e4a2d521775194b0c3c",
+    "runs/distilbert-success-validation-20261130.jsonl": "91c7edcc4b26f4a2f7e2f1fb1da513c1a691be83ece9969b36d9b13ae705c06d"
+  }
+}

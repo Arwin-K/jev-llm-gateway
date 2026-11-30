@@ -3,7 +3,8 @@ PYTHON ?= .venv/bin/python
 
 .PHONY: setup-test verify test compile build setup-figures figures \
 	laya-config setup-laya doctor-local chat \
-	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit
+	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit \
+	setup-distilbert fetch-distilbert distilbert-success
 
 # Install the locked, offline test environment without optional model stacks.
 setup-test:
@@ -82,6 +83,7 @@ laya-vega-sweep:
 	$(VEGA_PYTHON) scripts/laya_vega_head_sweep.py --features $(FEATURES) --train-results $(TRAIN_RESULTS) \
 		--tuned-output runs/laya-vega-tuned-validation-$(RUN).jsonl \
 		--reference-output runs/laya-vega-reference-validation-$(RUN).jsonl \
+		--oof-output runs/laya-vega-tuned-oof-train-$(RUN).jsonl \
 		--report $(SWEEP_REPORT) --run-id laya-vega-sweep-$(RUN)
 
 # Audit one validation prediction file: make laya-vega-audit PREDICTIONS=runs/... AUDIT=evidence/...json
@@ -90,3 +92,23 @@ laya-vega-audit:
 	$(PYTHON) scripts/laya_success_probe_audit.py --run-id $(notdir $(basename $(AUDIT))) \
 		--probe-name laya-vega-fit-probe --question-version laya-vega-success-v1 \
 		--validation-probe $(PREDICTIONS) --validation-results $(VALIDATION_RESULTS) --output $(AUDIT)
+
+# ---------------------------------------------------------------------------
+# DistilBERT success classifier (open, Apache-2.0 base): same labels, folds and selection rule.
+DISTILBERT_PYTHON ?= .venv-distilbert/bin/python
+DISTILBERT_REPORT ?= evidence/distilbert-success-sweep-$(RUN).json
+
+setup-distilbert:
+	UV_PROJECT_ENVIRONMENT=.venv-distilbert $(UV) sync --locked --extra test --extra training
+
+fetch-distilbert:
+	bash scripts/fetch_distilbert_model.sh
+
+# ~45 min awake on an M3 Pro (MPS): 2 learning rates x 5 folds x up to 4 epochs, then the final fit.
+distilbert-success:
+	HF_HUB_OFFLINE=1 caffeinate -i $(DISTILBERT_PYTHON) scripts/distilbert_success_sweep.py \
+		--train-results $(TRAIN_RESULTS) \
+		--validation-output runs/distilbert-success-validation-$(RUN).jsonl \
+		--oof-output runs/distilbert-success-oof-train-$(RUN).jsonl \
+		--model-dir runs/distilbert-success-model-$(RUN) \
+		--report $(DISTILBERT_REPORT) --run-id distilbert-success-sweep-$(RUN)
