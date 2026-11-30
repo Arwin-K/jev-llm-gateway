@@ -1,0 +1,121 @@
+Run ID: cli-router-smoke-20261130
+Date: 2026-11-30T16:28:59-0500 America/Toronto; Mac15,6 M3 Pro, MPS; .venv-laya (laya 0.5.2 env, transformers 5.24.0)
+Code: 968470a + uncommitted docs/Makefile; router artifact runs/success-router-20261130 (exported from run distilbert-success-sweep-20261130)
+Router artifact router.json sha256: 8f08db85e4cbdcc4a8c2b4bafefc1ffae25c392f7603f55f9120100d8ba9ca5f
+Router model.safetensors sha256: 8c6d1ca76bb47902b6fbc0506d66ad871afcc87431f20648df6572d1d917323f
+Compatibility: the model saved under transformers 4.57.6 gave identical sigmoid outputs (6 d.p., 5 validation prompts) under 5.24.0.
+Frontier: not configured (no key, zero caps); no paid call was possible.
+
+$ laya-gateway doctor
+{
+  "decision": {
+    "policy": "success-cascade",
+    "artifact": "runs/success-router-20261130",
+    "target": "0.90",
+    "trained_for": {
+      "small": "qwen2.5:1.5b",
+      "medium": "qwen2.5:7b"
+    },
+    "run_id": "distilbert-success-sweep-20261130",
+    "thresholds": {
+      "small": 0.8285537281920528,
+      "medium": 0.6705803455285885
+    },
+    "device": "mps",
+    "available": true
+  },
+  "frontier": {
+    "enabled": false,
+    "model": "UNCONFIGURED",
+    "endpoint_host": "api.openai.com",
+    "api_key_set": false,
+    "caps": {
+      "requests": 0,
+      "tokens": 0,
+      "usd": 0.0
+    },
+    "rates_usd_per_million": {
+      "input": 0.0,
+      "output": 0.0
+    }
+  },
+  "tiers": {
+    "small": {
+      "model": "qwen2.5:1.5b",
+      "installed": true,
+      "runtime": "native-ollama-mac",
+      "loaded_models": [
+        {
+          "name": "qwen2.5:7b",
+          "size_vram": 4755397016,
+          "expires_at": "2026-11-30T16:33:27.984426-05:00"
+        },
+        {
+          "name": "qwen2.5:1.5b",
+          "size_vram": 1169371954,
+          "expires_at": "2026-11-30T16:32:40.956541-05:00"
+        }
+      ]
+    },
+    "medium": {
+      "model": "qwen2.5:7b",
+      "installed": true,
+      "runtime": "native-ollama-mac",
+      "loaded_models": [
+        {
+          "name": "qwen2.5:7b",
+          "size_vram": 4755397016,
+          "expires_at": "2026-11-30T16:33:27.984426-05:00"
+        },
+        {
+          "name": "qwen2.5:1.5b",
+          "size_vram": 1169371954,
+          "expires_at": "2026-11-30T16:32:40.956541-05:00"
+        }
+      ]
+    }
+  }
+}
+exit=0
+
+$ laya-gateway route 'What is 7 times 8?'
+{
+  "tier": "medium",
+  "model": "qwen2.5:7b",
+  "policy": "success-cascade",
+  "reason": "P(medium correct)=0.743 >= 0.671",
+  "fallback": null,
+  "probabilities": {
+    "small": 0.5908,
+    "medium": 0.7426
+  },
+  "decision_ms": 87.7,
+  "frontier_enabled": false
+}
+
+$ laya-gateway route 'Prove that there are infinitely many primes p such that p+2 is also prime.'
+{
+  "tier": "medium",
+  "model": "qwen2.5:7b",
+  "policy": "success-cascade",
+  "reason": "no cheaper tier cleared its threshold and no frontier model is enabled; kept on the most capable local tier (medium)",
+  "fallback": "no cheaper tier cleared its threshold and no frontier model is enabled; kept on the most capable local tier (medium)",
+  "probabilities": {
+    "small": 0.4986,
+    "medium": 0.6357
+  },
+  "decision_ms": 82.7,
+  "frontier_enabled": false
+}
+
+$ laya-gateway chat --show-route 'What is 7 times 8? Answer with just the number.'
+route: medium (qwen2.5:7b) via success-cascade in 161 ms: P(medium correct)=0.829 >= 0.671
+56
+
+$ laya-gateway chat --model small --show-route 'Say hello in three words.'
+route: small (qwen2.5:1.5b) [explicit]
+Hello, World!
+
+Limits: a few interactive requests only; decision times include a cold model load per process (about 80-100 ms);
+warm batch-1 latency measured during training was 10.3 ms median. Frontier escalation is covered by offline tests
+(tests/routing/test_success_router.py) using a mock transport; no provider was contacted.

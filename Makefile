@@ -2,7 +2,7 @@ UV ?= uv
 PYTHON ?= .venv/bin/python
 
 .PHONY: setup-test verify test compile build setup-figures figures \
-	laya-config setup-laya doctor-local chat \
+	laya-config setup-laya doctor-local chat route export-router \
 	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit \
 	setup-distilbert fetch-distilbert distilbert-success
 
@@ -50,8 +50,14 @@ doctor-local:
 
 chat:
 	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
-	@test -n "$(PROMPT)" || { echo "Usage: make chat PROMPT='your question' [MODEL=auto|small|medium]"; exit 2; }
-	@set -a; . ./.env.laya; set +a; .venv-laya/bin/laya-gateway chat --model '$(if $(MODEL),$(MODEL),auto)' '$(PROMPT)'
+	@test -n "$(PROMPT)" || { echo "Usage: make chat PROMPT='your question' [MODEL=auto|small|medium|frontier]"; exit 2; }
+	@set -a; . ./.env.laya; set +a; HF_HUB_OFFLINE=1 .venv-laya/bin/laya-gateway chat --show-route --model '$(if $(MODEL),$(MODEL),auto)' '$(PROMPT)'
+
+# Show where auto routing would send a prompt and why, without generating an answer.
+route:
+	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
+	@test -n "$(PROMPT)" || { echo "Usage: make route PROMPT='your question'"; exit 2; }
+	@set -a; . ./.env.laya; set +a; HF_HUB_OFFLINE=1 .venv-laya/bin/laya-gateway route '$(PROMPT)'
 
 # ---------------------------------------------------------------------------
 # Laya example-learning (vega fit) experiments: isolated venv, offline models, train-only selection.
@@ -112,3 +118,9 @@ distilbert-success:
 		--oof-output runs/distilbert-success-oof-train-$(RUN).jsonl \
 		--model-dir runs/distilbert-success-model-$(RUN) \
 		--report $(DISTILBERT_REPORT) --run-id distilbert-success-sweep-$(RUN)
+
+# Package a trained DistilBERT success classifier as a CLI router (thresholds recomputed from train only).
+export-router:
+	$(PYTHON) scripts/export_success_router.py --model-dir runs/distilbert-success-model-$(RUN) \
+		--sweep-report $(DISTILBERT_REPORT) --oof runs/distilbert-success-oof-train-$(RUN).jsonl \
+		--train-results $(TRAIN_RESULTS) --output runs/success-router-$(RUN)

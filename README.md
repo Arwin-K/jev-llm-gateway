@@ -1,6 +1,6 @@
-# Local Model Routing with Native Laya
+# Open Local Model Routing
 
-This repository studies model routing, answer quality, cost, verification, and semantic caching. The interactive application is a local command-line program: it embeds the pinned Laya Python runtime to choose a local generation tier, then sends the prompt to Ollama on loopback. It does not run a gateway HTTP server or a separate Laya service.
+An open-source, free router that you run yourself. It sends each prompt to the cheapest model likely to answer it correctly, and only escalates to your own paid frontier API when it has to. The interactive application is a local command-line program. A small trained DistilBERT classifier scores the prompt in-process (about 10 ms), local models answer through Ollama on loopback, and your frontier model is used only if you enable it with your own key and spending caps. No gateway server, hosted decision service, or paid router is involved. See [docs/ROUTER.md](docs/ROUTER.md).
 
 The research code also contains benchmark preparation and scoring, fixed and random baselines, prompted-router comparisons, DistilBERT training/fallback support, verification and cache experiments, and Colab serving experiments. Prior Jev-based service and gateway runs are retained as historical evidence; they do not describe the current interactive runtime.
 
@@ -15,14 +15,15 @@ make laya-config
 make setup-laya
 ```
 
-Review `.env.laya` before use. Defaults point to Ollama at `127.0.0.1:11434`, select the `typed-decisions` Laya checkpoint, and make no paid-provider calls.
+Review `.env.laya` before use. Defaults point to Ollama at `127.0.0.1:11434`, select the trained keep-or-escalate router (`success-cascade`, kept-accuracy target 0.90), and leave the frontier model disabled, so no paid-provider calls are made.
 
 ```bash
 make doctor-local
-make chat PROMPT='Explain how model routing works' MODEL=auto
+make route PROMPT='Prove the twin prime conjecture'      # where it would go and why, no generation
+make chat  PROMPT='What is 7 times 8?' MODEL=auto        # route, then answer; route printed to stderr
 ```
 
-`MODEL` can be `auto`, `small`, or `medium`. In `auto` mode, Laya runs in-process and picks between the two local Ollama models. The text-generation request goes only to the local Ollama endpoint. No CLI command starts a gateway server or exposes a port.
+`MODEL` can be `auto`, `small`, `medium`, or `frontier`. In `auto` mode the router keeps the prompt on the cheapest local model that clears its threshold, and otherwise escalates to your frontier model if one is enabled (see [docs/ROUTER.md](docs/ROUTER.md)). The router artifact lives in ignored `runs/`; a fresh checkout must train and export its own for the models it uses. The earlier zero-shot Laya policy remains available as `LAYA_GATEWAY_ROUTER_POLICY=laya-choice`. No CLI command starts a server or exposes a port.
 
 Equivalent direct commands after setup:
 

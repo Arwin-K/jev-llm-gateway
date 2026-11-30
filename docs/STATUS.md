@@ -303,3 +303,14 @@ DistilBERT never finds a train-supported small-tier threshold, so the small tier
 Serving cost differs sharply. DistilBERT takes about 10 ms per prompt on MPS with a 268 MB model. Vega takes about 0.25 s for two questions, with a 1.8 GB download and about 3.2 GB of memory. For comparison, warm local generation takes 1.49 s (small) and 3.65 s (medium) on average.
 
 Quality on escalated prompts depends on the user's frontier model, which was not measured. The held-out test has not been read; freezing one router and its operating target needs user confirmation per the pre-registration. Evidence: `evidence/day13/router-risk-coverage-20261130.json`, `evidence/day13/router-threshold-transfer-20261130.json`, `evidence/day13/distilbert-success-sweep-20261130.json`, `evidence/day13/laya-vega-sweep-aurc-20261130.json`, and `evidence/day13/router-comparison-runs-20261130.txt`.
+
+## DistilBERT router in the CLI — 2026-11-30 America/Toronto
+
+At the user's direction, the CLI now routes with the open DistilBERT keep-or-escalate router by default (`LAYA_GATEWAY_ROUTER_POLICY=success-cascade`; `docs/ROUTER.md`). `scripts/export_success_router.py` packaged run `distilbert-success-sweep-20261130` as `runs/success-router-20261130`, recomputing thresholds from train out-of-fold predictions; they match the transfer report: target 0.90 gives medium ≥ 0.671, target 0.95 gives medium ≥ 0.916.
+
+The model trained under Transformers 4.57 gives identical outputs under the CLI environment's 5.24. Real local runs succeeded:
+- `doctor` loaded the router on MPS, confirmed it was trained for the configured models, and reported the frontier disabled.
+- `route` kept arithmetic and coding prompts on the 7B (P = 0.74 and 0.70) and flagged a twin-prime-conjecture prompt for escalation (P = 0.64). With no frontier configured, it kept that prompt on the 7B and said so.
+- `chat --show-route` routed "What is 7 times 8?" to the 7B, which answered 56.
+
+Frontier escalation (budget reservation and bearer key) is covered by offline mock-transport tests only, because no frontier key is configured. 190 offline tests pass. The held-out test remains unread, and router estimates for free-form, non-benchmark prompts are untested. Evidence: `evidence/day13/cli-router-smoke-20261130.txt`.
