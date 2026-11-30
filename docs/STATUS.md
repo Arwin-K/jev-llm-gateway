@@ -257,3 +257,23 @@ After both Laya routing paths returned no signal, published sources were reviewe
 Run ID `laya-vega-fit-20261130`, executed in an isolated `.venv-laya-vega` (laya 0.5.7, vegaml 0.20.2; the project lock and `.venv-laya` are unchanged). Pinned Apache-2.0 models: `nandakishorm/vega-U` @ 3243ade3 and `Qwen/Qwen3.5-0.8B` @ 2fc06364, with the reader weights SHA-256 verified. The Hugging Face Xet CDN returned 403 and ordinary downloads reset during Mac sleep, so a resumable curl script fetched the reader. The experiment scored validation zero-shot, then fit Laya's open per-question logistic heads on 1,498 train outcomes (1,124 fit, 374 calibrate), then scored validation again. No generation call was made and the test split was unused. Compute time was 4 s load, 263 s zero-shot, 1,102 s fit, and 119 s fitted scoring; wall time was 4 h because the Mac slept, and a `caffeinate` assertion held it awake from 11:42.
 
 Zero-shot, the vega engine had no signal: validation success AUC 0.493 for small and 0.502 for medium, mean predicted success 0.30 against observed 0.65 and 0.80, and Brier worse than base rate. The fitted heads produced the project's first useful local routing signal. Small-success AUC was 0.694 (0.643–0.739), with 0.66–0.70 within each task; medium-success AUC was 0.763 (0.704–0.819). The prompt-length comparator was 0.49. The heads ranked medium above small on 448/500 prompts. Calibration is mixed: the small head was compressed by temperature 20 (Brier 0.240 against base 0.228), while the medium head beat its base rate (0.151 against 0.158). Routing the top-rated share to small gained 2.2–9.2 correct answers over a same-share random mix at every share (371 against 363 at 50%). That remains far below the hindsight ceiling of 420 and below always-medium (402) once more than 10% goes to small. Median decision time was 225 ms on MPS. This is a single fit run; no operating point is selected and the CLI is unchanged. Evidence: `evidence/day13/laya-vega-fit-report-20261130.json`, `evidence/day13/laya-vega-engine-audit-20261130.json`, `evidence/day13/laya-vega-fitted-audit-20261130.json`, and `evidence/day13/laya-vega-fit-runs-20261130.txt`.
+
+## Laya vega cached-feature head sweep — 2026-11-30 America/Toronto
+
+Run ID `laya-vega-sweep-20261130`. The repo now has a repeatable vega training path, described in `docs/LAYA_VEGA_TRAINING.md`:
+- a hashed environment lock (`requirements/laya-vega.txt`, matching the working venv exactly, 43 packages);
+- a resumable, hash-verified model fetch (`scripts/fetch_laya_vega_models.sh`);
+- a one-pass feature cache (`scripts/laya_vega_features.py`, 480 s for 2,000 prompts × 2 questions on MPS);
+- a train-only head sweep (`scripts/laya_vega_head_sweep.py`, under 4 minutes on CPU);
+- Make targets for each step.
+
+Two cache bugs were fixed first: stray newlines in `refs/main` broke offline loading, and the fetch script's size check read symlink sizes.
+
+The sweep chose k=16, l2=0.01 for both questions by out-of-fold train log loss; L2 ≥ 10 diverges in vegaml's fixed-step optimizer and is now rejected. On validation, scored once per head, the train-selected head was the best calibrated (ECE 0.036/0.024) but ranked worse within tasks: small AUC 0.695 overall but math 0.53 and code 0.58. Its routing lift was only +1 to +4 correct over random. vegaml's default head (k=128), refit on all 1,498 train rows with an out-of-fold temperature, was best on validation:
+- small AUC 0.754 (0.707–0.796) and medium AUC 0.779 (0.720–0.833);
+- Brier 0.188 and 0.128, both better than base rates of 0.228 and 0.158;
+- ECE 0.047 and 0.055;
+- 462/500 tiers ordered correctly;
+- +8.6 to +10.4 correct over a same-share random router at 20–50% small.
+
+It still falls short of the hindsight ceiling of 420 and of always-medium (402). Choosing the reference head on this evidence would make validation a selection set. No head or operating point is adopted and the CLI is unchanged. Evidence: `evidence/day13/laya-vega-sweep-20261130.json`, `evidence/day13/laya-vega-{tuned,reference}-audit-20261130.json`, and `evidence/day13/laya-vega-sweep-runs-20261130.txt`.

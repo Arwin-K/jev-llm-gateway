@@ -283,3 +283,18 @@ Run ID `laya-vega-fit-20261130`; laya 0.5.7 + vegaml 0.20.2 (isolated venv), rea
 - Hindsight ceiling 420; always-medium 402.
 
 Median fitted decision time was 225 ms (p95 346 ms). Single run. Raw predictions and the fitted policy are in ignored `runs/`, with hashes in `evidence/day13/laya-vega-fit-runs-20261130.txt`.
+
+## Laya vega cached-feature head sweep — 2026-11-30 America/Toronto
+
+Run ID `laya-vega-sweep-20261130`. Features: 1,500 train + 500 validation prompts × 2 questions, 6,144-dimensional, 480 s on MPS. Grid: k ∈ {8, 16, 32, 64, 128, 256} × l2 ∈ {0.001, 0.01, 0.1, 1}, group-aware 5-fold out-of-fold log loss on 1,498 train rows. Base-rate log loss is 0.640 (small) and 0.478 (medium); the best grid values were 0.5805 and 0.3936 at k=16, l2=0.01.
+
+Validation results, scored once per head:
+
+| Head | Small AUC | Medium AUC | Small Brier (base 0.228) | Medium Brier (base 0.158) | ECE small / medium | Tiers ordered correctly | Routing gain over random |
+|---|---|---|---|---|---|---|---|
+| Tuned k=16 | 0.695 (0.641–0.743) | 0.778 (0.717–0.826) | 0.200 | 0.129 | 0.036 / 0.024 | 498/500 | −1.8 to +4.0 |
+| Reference k=128, all train, OOF temperature | 0.754 (0.707–0.796) | 0.779 (0.720–0.833) | 0.188 | 0.128 | 0.047 / 0.055 | 462/500 | −1.8 to +10.4 |
+
+Within-task small AUC: tuned 0.53–0.67, reference 0.66–0.73.
+
+A discarded first sweep (l2 10 and 100) diverged and was not committed. Hashes for the private features and predictions are in `evidence/day13/laya-vega-sweep-runs-20261130.txt`.

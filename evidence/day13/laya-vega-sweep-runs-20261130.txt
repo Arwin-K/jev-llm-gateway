@@ -1,0 +1,42 @@
+Run ID: laya-vega-sweep-20261130
+Date: 2026-11-30 America/Toronto; Mac15,6 M3 Pro, MPS; .venv-laya-vega from requirements/laya-vega.txt (laya 0.5.7, vegaml 0.20.2, torch 2.15.0)
+Models: vega-U @ 3243ade3, Qwen/Qwen3.5-0.8B @ 2fc06364 (offline; verified by scripts/fetch_laya_vega_models.sh)
+Pre-run repair: HF refs/main files had a trailing newline written by the manual fetch script, which broke offline lookup;
+  both were rewritten as 40 bytes and the fetch script fixed (printf, and stat -L for cached symlinks).
+
+1) Features: HF_HUB_OFFLINE=1 caffeinate -i .venv-laya-vega/bin/python scripts/laya_vega_features.py --output runs/laya-vega-features-20261130.npz
+start 2026-11-30T12:34:56-0500
+12:35:28 train small_success 250/1500 elapsed 28s
+12:35:57 train small_success 500/1500 elapsed 57s
+12:36:23 train small_success 750/1500 elapsed 83s
+12:36:50 train small_success 1000/1500 elapsed 110s
+12:37:23 train small_success 1250/1500 elapsed 143s
+12:38:00 train small_success 1500/1500 elapsed 180s
+12:38:29 train medium_success 250/1500 elapsed 209s
+12:38:58 train medium_success 500/1500 elapsed 238s
+12:39:25 train medium_success 750/1500 elapsed 265s
+12:39:52 train medium_success 1000/1500 elapsed 292s
+12:40:24 train medium_success 1250/1500 elapsed 324s
+12:41:00 train medium_success 1500/1500 elapsed 360s
+12:41:28 validation small_success 250/500 elapsed 388s
+12:42:00 validation small_success 500/500 elapsed 420s
+12:42:29 validation medium_success 250/500 elapsed 449s
+12:43:00 validation medium_success 500/500 elapsed 480s
+{"output": "runs/laya-vega-features-20261130.npz", "elapsed_s": 480.4, "feature_dim": 6144, "splits": {"train": 1500, "validation": 500}}
+end 2026-11-30T12:43:04-0500
+
+2) Sweep: make laya-vega-sweep RUN=20261130 SWEEP_REPORT=evidence/day13/laya-vega-sweep-20261130.json
+   grid k={8,16,32,64,128,256} x l2={0.001,0.01,0.1,1}; group-aware 5-fold OOF log loss on 1,498 train rows; 3 min 41 s CPU.
+   A first sweep with l2 {10,100} diverged (vegaml gradient descent lr=1.0, overflow) and was discarded uncommitted;
+   the script now rejects non-finite fits and the default grid stops at l2=1.
+   Selected (train only): small k=16 l2=0.01 T=1.025; medium k=16 l2=0.01 T=1.000. Reference k=128 l2=0.01: T=1.419 / 1.317.
+
+3) Audits: make laya-vega-audit PREDICTIONS=runs/laya-vega-{tuned,reference}-validation-20261130.jsonl AUDIT=evidence/day13/laya-vega-{tuned,reference}-audit-20261130.json
+
+Private outputs (ignored runs/):
+2bb29d623c6f2e67afab7ccca5765a891ac109009992aefe2aff088d10b921d8  runs/laya-vega-features-20261130.npz
+8370a0b4810bca35f1ed238ce9b101fcf30edb426aa725f00f934e00bf4efdcf  runs/laya-vega-tuned-validation-20261130.jsonl
+3e0bb7e9f70632b74eff6396f891e5da640301265de58804355140084bbb37f7  runs/laya-vega-reference-validation-20261130.jsonl
+
+Selection caveat: validation was scored once per head and not used to pick k/l2/temperature. Preferring the reference head
+because of these validation numbers would make validation a selection set; a later unbiased estimate would then need the test split.
