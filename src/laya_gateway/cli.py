@@ -9,8 +9,12 @@ def main(argv=None):
     sub.add_parser("doctor", help="check configuration and backends")
     chat = sub.add_parser("chat", help="route and generate one local response")
     chat.add_argument("prompt")
-    chat.add_argument("--model", choices=("small", "medium", "auto"), default="auto")
+    chat.add_argument("--model", choices=("small", "medium", "frontier", "auto"), default="auto")
     chat.add_argument("--max-tokens", type=int)
+    chat.add_argument("--show-route", action="store_true", help="print the routing decision to stderr")
+    route = sub.add_parser("route", help="show where auto routing would send a prompt, without generating")
+    route.add_argument("prompt")
+    route.add_argument("--max-tokens", type=int)
     smoke_parser = sub.add_parser("smoke", help="send one bounded local chat request")
     smoke_parser.add_argument("--tier", choices=("small", "medium", "auto"), default="auto")
     prepare = sub.add_parser("eval-prepare", help="download pinned benchmark snapshots and freeze manifest")
@@ -60,16 +64,47 @@ def main(argv=None):
         from .chat import complete_local
         from .config import from_env
         import asyncio
+        import sys
         try:
             result = asyncio.run(complete_local(from_env(), args.prompt, tier=args.model,
                                                 max_tokens=args.max_tokens))
         except (ValueError, RuntimeError) as exc:
             parser.error(str(exc))
+        if args.show_route:
+            print(describe_route(result.tier, result.model, result.decision), file=sys.stderr)
         print(result.answer)
+        return 0
+    elif args.command == "route":
+        from .chat import decide
+        from .config import from_env
+        import asyncio
+        import json
+        settings = from_env()
+        try:
+            decision, closers = asyncio.run(decide(settings, args.prompt,
+                                                   args.max_tokens or settings.max_output_tokens))
+        except (ValueError, RuntimeError) as exc:
+            parser.error(str(exc))
+        for closer in closers:
+            closer.close()
+        print(json.dumps({"tier": decision.tier, "model": settings.backend(decision.tier).model,
+                          "policy": decision.policy, "reason": decision.raw_value,
+                          "fallback": decision.fallback_reason,
+                          "probabilities": {k: round(v, 4) for k, v in decision.probabilities.items()},
+                          "decision_ms": round(decision.duration_ms, 1),
+                          "frontier_enabled": settings.frontier_enabled}, indent=2))
         return 0
     else:
         from .evaluation.commands import execute
         return execute(args)
+
+
+def describe_route(tier, model, decision):
+    if decision is None:
+        return f"route: {tier} ({model}) [explicit]"
+    detail = decision.raw_value if isinstance(decision.raw_value, str) else decision.policy
+    extra = f"; {decision.fallback_reason}" if decision.fallback_reason else ""
+    return f"route: {tier} ({model}) via {decision.policy} in {decision.duration_ms:.0f} ms: {detail}{extra}"
 
 
 if __name__ == "__main__":

@@ -56,6 +56,8 @@ class Settings:
     router_seed: int = 17
     router_artifact: str = ""
     router_thresholds: str = ""
+    router_target: str = "0.90"
+    router_device: str = "mps"
     strands_url: str = ""
     strands_model: str = ""
     strands_checkpoint: str = ""
@@ -96,6 +98,14 @@ class Settings:
                               (self.cache_verification_threshold, self.cache_verification_threshold_source)):
             if value is not None and (not 0 <= value <= 1 or not source):
                 raise ConfigError("configured threshold requires a [0,1] value and source")
+        try:
+            target = float(self.router_target)
+        except ValueError as exc:
+            raise ConfigError("router target must be a kept-accuracy value such as 0.90") from exc
+        if not 0 < target < 1 or self.router_target != f"{target:.2f}":
+            raise ConfigError("router target must be written with two decimals, for example 0.90 or 0.95")
+        if self.router_device not in {"cpu", "mps", "cuda"}:
+            raise ConfigError("router device must be cpu, mps or cuda")
         if self.cache_ttl_seconds < 1 or not self.cache_namespace:
             raise ConfigError("cache TTL and namespace must be positive/nonempty")
 
@@ -166,6 +176,8 @@ def from_env():
         router_seed=integer(prefix + "ROUTER_SEED", "17"),
         router_artifact=os.getenv(prefix + "ROUTER_ARTIFACT", ""),
         router_thresholds=os.getenv(prefix + "ROUTER_THRESHOLDS", ""),
+        router_target=os.getenv(prefix + "ROUTER_TARGET", "0.90"),
+        router_device=os.getenv(prefix + "ROUTER_DEVICE", "mps"),
         strands_url=os.getenv(prefix + "STRANDS_URL", ""),
         strands_model=os.getenv(prefix + "STRANDS_MODEL", ""),
         strands_checkpoint=os.getenv(prefix + "STRANDS_CHECKPOINT", ""),

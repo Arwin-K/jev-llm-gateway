@@ -10,8 +10,44 @@ from .ollama import loaded_models, model_status
 from .routing.laya_runtime import LayaRuntime
 
 
+def frontier_status(settings):
+    """Readiness of the user's paid frontier backend; never contacts the provider."""
+    backend = settings.frontier
+    return {"enabled": settings.frontier_enabled, "model": backend.model,
+            "endpoint_host": backend.base_url.split("/")[2],
+            "api_key_set": bool(backend.api_key),
+            "caps": {"requests": settings.frontier_max_requests, "tokens": settings.frontier_max_tokens,
+                     "usd": settings.frontier_max_usd},
+            "rates_usd_per_million": {"input": settings.frontier_input_usd_per_million,
+                                      "output": settings.frontier_output_usd_per_million}}
+
+
+def router_status(settings, *, load=True):
+    """Whether the success router artifact is valid and trained for the configured models."""
+    from .routing.success_router import RouterArtifactError, build, load_manifest
+    from pathlib import Path
+    status = {"policy": "success-cascade", "artifact": settings.router_artifact, "target": settings.router_target}
+    try:
+        manifest = load_manifest(Path(settings.router_artifact)) if settings.router_artifact else None
+        if manifest is None:
+            raise RouterArtifactError("LAYA_GATEWAY_ROUTER_ARTIFACT is not set")
+        status.update(trained_for=dict(manifest.backend_models), run_id=manifest.run_id,
+                      thresholds=dict(manifest.thresholds_for(settings.router_target)))
+        if load:
+            router = build(settings)
+            status["device"] = getattr(router.scorer, "device", None)
+        status["available"] = True
+    except (RouterArtifactError, ValueError) as exc:
+        status.update(available=False, reason=str(exc))
+    return status
+
+
 async def _doctor():
     settings = from_env()
+    if settings.router_policy == "success-cascade":
+        report = {"decision": router_status(settings), "frontier": frontier_status(settings), "tiers": {}}
+        await _local_tiers(settings, report)
+        return report
     import torch
     accelerator_available = None
     if settings.laya_device == "mps":
@@ -23,15 +59,7 @@ async def _doctor():
     report = {"decision": {"provider": "native-laya", "model": settings.laya_model,
                            "device_requested": requested_device, "device_used": actual_device,
                            "accelerator_available": accelerator_available, "available": False}, "tiers": {}}
-    async with httpx.AsyncClient(timeout=3) as client:
-        for tier in ("small", "medium"):
-            backend = settings.backend(tier)
-            try:
-                status = await model_status(client, backend)
-                status["loaded_models"] = await loaded_models(client, backend)
-            except (httpx.HTTPError, ValueError) as exc:
-                status = {"model": backend.model, "installed": False, "reason": type(exc).__name__}
-            report["tiers"][tier] = status
+    await _local_tiers(settings, report)
     runtime = LayaRuntime(settings)
     try:
         await runtime.initialize()
@@ -41,6 +69,18 @@ async def _doctor():
     finally:
         runtime.close()
     return report
+
+
+async def _local_tiers(settings, report):
+    async with httpx.AsyncClient(timeout=3) as client:
+        for tier in ("small", "medium"):
+            backend = settings.backend(tier)
+            try:
+                status = await model_status(client, backend)
+                status["loaded_models"] = await loaded_models(client, backend)
+            except (httpx.HTTPError, ValueError) as exc:
+                status = {"model": backend.model, "installed": False, "reason": type(exc).__name__}
+            report["tiers"][tier] = status
 
 
 def doctor():
