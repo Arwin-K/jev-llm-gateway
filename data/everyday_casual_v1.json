@@ -1,0 +1,108 @@
+{
+  "version": "everyday-casual-v1",
+  "author": "written for this project (2026-11-30); released with the repository",
+  "purpose": "Short conversational and trivial everyday messages that the open instruction datasets rarely contain. Each group is one intent; its variants are surface rewrites and always share a split. Labels are NOT assumed: both local models answer and the judge grades them like every other prompt.",
+  "groups": {
+    "greeting": [
+      ["hello", "Hello!", "hi", "hey", "hi there"],
+      ["good morning", "Good morning!", "morning :)"],
+      ["good evening", "Good evening, how's it going?"],
+      ["yo", "sup", "heyy"],
+      ["hello, nice to meet you", "Hi! Nice to meet you."],
+      ["hey, are you there?", "anyone there?"]
+    ],
+    "thanks_ack": [
+      ["thanks!", "thank you", "thx", "Thanks a lot!"],
+      ["ok", "okay", "ok cool", "got it"],
+      ["perfect, that's what I needed", "great, that helps a lot"],
+      ["never mind", "nvm, forget it"],
+      ["sounds good", "alright, sounds good to me"],
+      ["lol", "haha that's funny"]
+    ],
+    "farewell": [
+      ["bye", "goodbye!", "see you later"],
+      ["good night", "gn, talk tomorrow"],
+      ["that's all for now, thanks", "I'm done for today, thanks for the help"]
+    ],
+    "small_talk": [
+      ["how are you?", "how are you doing today?", "how's it going?"],
+      ["what's up?", "what are you up to?"],
+      ["I'm bored", "i'm so bored right now"],
+      ["I had a long day at work", "today was exhausting"],
+      ["do you like music?", "what kind of music do you like?"],
+      ["it's raining here today", "the weather is awful today"],
+      ["I just got a new puppy!", "we adopted a cat today"],
+      ["happy friday!", "finally the weekend"]
+    ],
+    "about_assistant": [
+      ["who are you?", "what are you?"],
+      ["what can you do?", "what can you help me with?"],
+      ["are you a robot?", "are you human?"],
+      ["what's your name?", "do you have a name?"],
+      ["can you speak French?", "do you understand Spanish?"]
+    ],
+    "quick_fun": [
+      ["tell me a joke", "say something funny", "Tell me a joke about cats."],
+      ["give me a random number between 1 and 10", "pick a number from 1 to 100"],
+      ["flip a coin", "heads or tails?"],
+      ["give me a fun fact", "tell me something interesting"],
+      ["recommend a movie for tonight", "what movie should I watch?"],
+      ["suggest a name for my goldfish", "what should I name my new plant?"],
+      ["say hello in Japanese", "how do you say thank you in Spanish?"],
+      ["give me a motivational quote", "say something encouraging"]
+    ],
+    "quick_math": [
+      ["what is 2+2?", "2 + 2 = ?"],
+      ["what's 15% of 80?", "what is 20 percent of 50"],
+      ["what is 12 times 11?", "7 x 8"],
+      ["is 17 a prime number?", "is 21 prime?"],
+      ["what is half of 250?", "divide 90 by 3"],
+      ["round 3.14159 to two decimal places", "round 2.718 to 1 decimal"]
+    ],
+    "quick_convert": [
+      ["convert 5 km to miles", "how many miles is 10 km?"],
+      ["how many minutes are in 3 hours?", "how many seconds in a minute?"],
+      ["convert 100 Fahrenheit to Celsius", "what is 30 C in F?"],
+      ["how many ounces in a pound?", "how many grams in a kilogram?"],
+      ["how many days are in a leap year?", "how many weeks in a year?"]
+    ],
+    "quick_fact": [
+      ["what is the capital of France?", "capital of Japan?"],
+      ["who wrote Romeo and Juliet?", "who painted the Mona Lisa?"],
+      ["what color do you get mixing blue and yellow?", "what do red and white make?"],
+      ["how many continents are there?", "how many planets are in the solar system?"],
+      ["what's the opposite of 'happy'?", "give me a synonym for 'big'"],
+      ["what does 'FYI' stand for?", "what does ASAP mean?"],
+      ["what day comes after Wednesday?", "what month comes before June?"],
+      ["what is H2O?", "what is the chemical symbol for gold?"]
+    ],
+    "quick_edit": [
+      ["how do you spell 'necessary'?", "is it 'recieve' or 'receive'?"],
+      ["fix the grammar: 'me and him goes to the store'", "correct this: 'their going to the park'"],
+      ["make this sound nicer: 'send me the file now'", "rewrite politely: 'you're late again'"],
+      ["capitalize this: 'the quick brown fox'", "make this uppercase: hello world"],
+      ["translate 'good morning' to Spanish", "translate 'where is the bathroom' into French"],
+      ["write a one-line birthday message for my friend", "short happy birthday text for my mom"],
+      ["give me a title for an email about a meeting reschedule", "subject line for a thank-you email"],
+      ["summarize in one word: 'I am extremely tired after running'", "what's the mood of: 'I can't wait for vacation!'"]
+    ],
+    "quick_advice": [
+      ["what should I eat for lunch?", "quick dinner idea?"],
+      ["how do I boil an egg?", "how long do I boil pasta?"],
+      ["how can I fall asleep faster?", "tips for sleeping better?"],
+      ["how do I take a screenshot on a Mac?", "how do I copy and paste on Windows?"],
+      ["how do I tie a tie?", "how do I tie my shoelaces faster?"],
+      ["what should I pack for a beach day?", "what do I need for a picnic?"]
+    ],
+    "harder_everyday": [
+      ["explain how a mortgage works and how interest is calculated", "how do mortgage payments and amortization work?"],
+      ["write a cover letter for a junior data analyst job at a hospital", "draft a cover letter for an entry-level software developer role"],
+      ["plan a 5-day itinerary for Tokyo on a budget, with daily costs", "plan a 3-day trip to Rome with a day-by-day schedule and budget"],
+      ["compare Python and Rust for building a web backend, with trade-offs", "should I learn Go or Java for backend development? compare them"],
+      ["explain why the sky is blue using physics", "why do we have seasons? explain the physics"],
+      ["help me write a polite but firm email asking my landlord to fix the heating, which has been broken for two weeks", "write an email to my manager asking for a raise, with reasons"],
+      ["what's the difference between a Roth IRA and a traditional IRA, and which suits a 25-year-old?", "explain index funds vs ETFs vs mutual funds"],
+      ["write a Python function that checks whether a string is a valid IPv4 address, with tests", "write a JavaScript function that debounces another function, and explain it"]
+    ]
+  }
+}

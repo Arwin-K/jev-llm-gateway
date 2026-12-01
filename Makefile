@@ -4,7 +4,8 @@ PYTHON ?= .venv/bin/python
 .PHONY: setup-test verify test compile build setup-figures figures \
 	laya-config setup-laya doctor-local chat route ui export-router \
 	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit \
-	setup-distilbert fetch-distilbert distilbert-success
+	setup-distilbert fetch-distilbert distilbert-success \
+	fetch-everyday everyday-manifest everyday-label distilbert-everyday export-everyday-router
 
 # Install the locked, offline test environment without optional model stacks.
 setup-test:
@@ -108,6 +109,7 @@ laya-vega-audit:
 # ---------------------------------------------------------------------------
 # DistilBERT success classifier (open, Apache-2.0 base): same labels, folds and selection rule.
 DISTILBERT_PYTHON ?= .venv-distilbert/bin/python
+MANIFESTS ?= runs/day2-manifest.jsonl
 DISTILBERT_REPORT ?= evidence/distilbert-success-sweep-$(RUN).json
 
 setup-distilbert:
@@ -119,7 +121,7 @@ fetch-distilbert:
 # ~45 min awake on an M3 Pro (MPS): 2 learning rates x 5 folds x up to 4 epochs, then the final fit.
 distilbert-success:
 	HF_HUB_OFFLINE=1 caffeinate -i $(DISTILBERT_PYTHON) scripts/distilbert_success_sweep.py \
-		--train-results $(TRAIN_RESULTS) \
+		--manifest $(MANIFESTS) --train-results $(TRAIN_RESULTS) \
 		--validation-output runs/distilbert-success-validation-$(RUN).jsonl \
 		--oof-output runs/distilbert-success-oof-train-$(RUN).jsonl \
 		--model-dir runs/distilbert-success-model-$(RUN) \
@@ -130,3 +132,39 @@ export-router:
 	$(PYTHON) scripts/export_success_router.py --model-dir runs/distilbert-success-model-$(RUN) \
 		--sweep-report $(DISTILBERT_REPORT) --oof runs/distilbert-success-oof-train-$(RUN).jsonl \
 		--train-results $(TRAIN_RESULTS) --output runs/success-router-$(RUN)
+
+# ---------------------------------------------------------------------------
+# Everyday-prompt labels (docs/EVERYDAY_ROUTER_DATA.md): open chat-style prompts, answered by both
+# local models and graded by a judge from another model family, so the router learns normal traffic.
+EVERYDAY_RUN ?= 20261130
+EVERYDAY_MANIFEST ?= runs/everyday-manifest-$(EVERYDAY_RUN).jsonl
+EVERYDAY_LABELS ?= runs/everyday-labels-$(EVERYDAY_RUN).jsonl
+EVERYDAY_JUDGE ?= phi4:14b
+LABEL := $(PYTHON) scripts/everyday_label.py
+
+fetch-everyday:
+	bash scripts/fetch_everyday_sources.sh
+
+everyday-manifest:
+	$(PYTHON) scripts/everyday_dataset.py --output $(EVERYDAY_MANIFEST)
+
+# ~8 h awake on an M3 Pro (18 GB), resumable: answers from qwen2.5:1.5b (~0.5 h) and qwen2.5:7b (~2.3 h),
+# then the judge grades all ~2,400 answers (~5.4 h; `ollama pull $(EVERYDAY_JUDGE)` first, 9.1 GB).
+everyday-label:
+	caffeinate -i sh -c '$(LABEL) generate --manifest $(EVERYDAY_MANIFEST) --tier small --model qwen2.5:1.5b \
+		--output runs/everyday-answers-small-$(EVERYDAY_RUN).jsonl && \
+	$(LABEL) generate --manifest $(EVERYDAY_MANIFEST) --tier medium --model qwen2.5:7b \
+		--output runs/everyday-answers-medium-$(EVERYDAY_RUN).jsonl && \
+	$(LABEL) judge --manifest $(EVERYDAY_MANIFEST) --judge-model $(EVERYDAY_JUDGE) \
+		--answers runs/everyday-answers-small-$(EVERYDAY_RUN).jsonl runs/everyday-answers-medium-$(EVERYDAY_RUN).jsonl \
+		--output runs/everyday-judgments-$(EVERYDAY_RUN).jsonl && \
+	$(LABEL) labels --manifest $(EVERYDAY_MANIFEST) --judgments runs/everyday-judgments-$(EVERYDAY_RUN).jsonl \
+		--output $(EVERYDAY_LABELS) --test-output runs/everyday-labels-test-$(EVERYDAY_RUN).jsonl'
+
+# Retrain the router on benchmark + everyday labels with the same pre-registered selection rule.
+distilbert-everyday:
+	$(MAKE) distilbert-success MANIFESTS="runs/day2-manifest.jsonl $(EVERYDAY_MANIFEST)" \
+		TRAIN_RESULTS="$(TRAIN_RESULTS) $(EVERYDAY_LABELS)" RUN=everyday-$(EVERYDAY_RUN)
+
+export-everyday-router:
+	$(MAKE) export-router TRAIN_RESULTS="$(TRAIN_RESULTS) $(EVERYDAY_LABELS)" RUN=everyday-$(EVERYDAY_RUN)

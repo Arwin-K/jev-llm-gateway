@@ -15,6 +15,7 @@ import json
 import random
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -96,7 +97,8 @@ def records(ids, probs, split, mode):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', type=Path, default=Path('runs/day2-manifest.jsonl'))
+    parser.add_argument('--manifest', type=Path, nargs='+', default=[Path('runs/day2-manifest.jsonl')],
+                        help='one or more prompt manifests (e.g. benchmark + everyday); prompt ids must be unique')
     parser.add_argument('--train-results', type=Path, nargs='+', required=True)
     parser.add_argument('--lr', type=float, nargs='+', default=[2e-5, 5e-5])
     parser.add_argument('--epochs', type=int, nargs='+', default=[2, 3, 4])
@@ -125,7 +127,9 @@ def main(argv=None):
     import torch
     import transformers
     from transformers import AutoTokenizer
-    manifest = read_jsonl(args.manifest)
+    manifest = [r for path in args.manifest for r in read_jsonl(path)]
+    if len({r['prompt_id'] for r in manifest}) != len(manifest):
+        parser.error('prompt ids repeat across manifests')
     outcomes = load_outcomes(args.train_results, 'train')
     train = [r for r in manifest if r['split'] == 'train'
              and all(outcomes[t].get(r['prompt_id']) in CLASSIFIED for t in TIERS)][:args.max_train]
@@ -201,6 +205,8 @@ def main(argv=None):
               'packages': {'torch': torch.__version__, 'transformers': transformers.__version__},
               'device': device, 'max_length': args.max_length, 'batch_size': args.batch_size, 'seed': args.seed,
               'train_rows': len(train), 'validation_prompts': len(validation), 'folds': args.folds,
+              'train_rows_by_task': dict(Counter(r.get('task', '?') for r in train)),
+              'validation_prompts_by_task': dict(Counter(r.get('task', '?') for r in validation)),
               'fold_rule': 'sha256(group_id) mod folds (same as the vega sweep)',
               'selection_rule': 'min mean out-of-fold AURC over tiers; ties: fewer epochs, lower lr',
               'grid': table, 'selected': {'lr': best['lr'], 'epochs': best['epochs'], 'temperatures': temperatures},
@@ -208,7 +214,7 @@ def main(argv=None):
               'serving_latency_ms_batch1': {'n': len(timings), 'median': timings[len(timings) // 2],
                                             'p95': timings[int(.95 * (len(timings) - 1))]},
               'outputs': {'validation': str(args.validation_output), 'model_dir': str(args.model_dir)},
-              'input_sha256': {str(p): sha256(p) for p in (args.manifest, *args.train_results)},
+              'input_sha256': {str(p): sha256(p) for p in (*args.manifest, *args.train_results)},
               'limits': ['Selection and temperatures use train only; validation is scored once.',
                          'Inputs are prompt text only; no task metadata.',
                          f'Prompts are truncated to {args.max_length} DistilBERT tokens.']}
