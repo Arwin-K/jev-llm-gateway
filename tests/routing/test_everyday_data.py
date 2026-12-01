@@ -149,3 +149,20 @@ def test_outputs_must_stay_under_runs(tmp_path, monkeypatch):
     (tmp_path / 'm.jsonl').write_text(json.dumps(MANIFEST[0]))
     with pytest.raises(SystemExit):
         lab.main(['generate', '--manifest', 'm.jsonl', '--tier', 'small', '--model', 'x', '--output', 'out.jsonl'])
+
+
+def test_resume_ignores_an_incomplete_last_line_only(tmp_path):
+    path = tmp_path / 'a.jsonl'
+    path.write_text('{"prompt_id": "a"}\n{"prompt_id": "b"')
+    assert lab.read_jsonl(path) == [{'prompt_id': 'a'}]
+    path.write_text('{"prompt_id": "a"\n{"prompt_id": "b"}\n')
+    with pytest.raises(ValueError):
+        lab.read_jsonl(path)
+
+
+def test_append_after_interruption_starts_on_a_clean_line(tmp_path):
+    path = tmp_path / 'a.jsonl'
+    path.write_text('{"prompt_id": "a"}\n{"prompt_id": "b"')
+    with lab.open_for_append(path) as stream:
+        stream.write('{"prompt_id": "c"}\n')
+    assert lab.read_jsonl(path) == [{'prompt_id': 'a'}, {'prompt_id': 'c'}]

@@ -42,8 +42,29 @@ SCHEMA = {'type': 'object', 'properties': {'reason': {'type': 'string'}, 'score'
 
 
 def read_jsonl(path):
+    """Rows of a JSONL file; an incomplete last line (a run stopped mid-write) is ignored and redone."""
     path = Path(path)
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    if not path.exists():
+        return []
+    lines = [line for line in path.read_text().splitlines() if line.strip()]
+    rows = []
+    for n, line in enumerate(lines):
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            if n != len(lines) - 1:
+                raise
+    return rows
+
+
+def open_for_append(path):
+    """Append handle that first drops an incomplete last line, so resumed records start on a new line."""
+    path = Path(path)
+    if path.exists():
+        data = path.read_bytes()
+        if data and not data.endswith(b'\n'):
+            path.write_bytes(data[:data.rfind(b'\n') + 1])
+    return path.open('a')
 
 
 def post(url, payload, timeout):
@@ -74,7 +95,7 @@ def generate(args, manifest, post=post):
     todo = [r for r in manifest if r['prompt_id'] not in done]
     print(f'{args.tier} ({args.model}): {len(done)} done, {len(todo)} to go', flush=True)
     started = time.perf_counter()
-    with Path(args.output).open('a') as stream:
+    with open_for_append(args.output) as stream:
         for n, item in enumerate(todo, 1):
             payload = {'model': args.model, 'messages': [{'role': 'user', 'content': item['prompt']}],
                        'max_tokens': args.max_tokens, 'temperature': 0, 'seed': 0, 'stream': False}
@@ -104,7 +125,7 @@ def judge(args, manifest, post=post):
     todo = [a for a in answers if (a['prompt_id'], a['tier']) not in done]
     print(f'judge {args.judge_model}: {len(done)} done, {len(todo)} to go', flush=True)
     started = time.perf_counter()
-    with Path(args.output).open('a') as stream:
+    with open_for_append(args.output) as stream:
         for n, a in enumerate(todo, 1):
             item = by_id[a['prompt_id']]
             payload = {'model': args.judge_model, 'stream': False, 'format': SCHEMA,

@@ -327,3 +327,25 @@ A real headless run with the DistilBERT router and Ollama routed "What is 15% of
 Two defects surfaced only in real runs and were fixed: torch could not load once Textual owned the terminal, so the router now loads first; and Textual draws on stderr, so the Make target no longer redirects it.
 
 The `ui` extra moved `vegaml` from 0.19.0, which had been removed from the PyPI index, to 0.20.5; the Laya choice path still works. Decision latency inside the UI is 125–309 ms, not investigated. Evidence: `evidence/day13/router-chat-ui-smoke-20261130.txt`.
+
+## Everyday-prompt router labels — checkpoint, 2026-11-30 20:01 America/Toronto (paused)
+
+The benchmark-trained router sent "hello" to the 7B and kept nothing on the small model. Its scores on everyday prompts were nearly flat: P(small) 0.50–0.65, P(7B) 0.63–0.81 for greetings and proofs alike. The pipeline for an everyday training set is built and tested, and its adoption rule is pre-registered (see `docs/DECISIONS.md` and `docs/EVERYDAY_ROUTER_DATA.md`). Labeling was paused at the user's request.
+
+| Stage | Progress at pause | File (git-ignored) |
+|---|---|---|
+| Manifest | 1,206 prompts (849 train / 178 validation / 179 test) | `runs/everyday-manifest-20261130.jsonl` |
+| Small answers (qwen2.5:1.5b) | 577 / 1,206 | `runs/everyday-answers-small-20261130.jsonl` |
+| 7B answers (qwen2.5:7b) | 30 / 1,206 (pilot) | `runs/everyday-answers-medium-20261130.jsonl` |
+| phi4:14b grades | 60 / 2,412 (pilot) | `runs/everyday-judgments-20261130.jsonl` |
+| Labels, retraining, comparison | not started | — |
+
+**Measured so far:**
+- In the pilot (30 prompts), the judge passed 15 small and 23 7B answers.
+- Throughput on this Mac: 1.4 s per small answer, 7.0 s per 7B answer, and 8.0 s per grade.
+- 11 of 30 small and 17 of 30 7B pilot answers reached the 256-token CLI cap.
+- The current router, checked through the new evaluator, reproduces benchmark validation exactly: 72% kept on the 7B at 91.4% kept accuracy, 0% on small. On the probes, "thanks!" would escalate to a frontier model.
+
+No result for a retrained router exists yet.
+
+**Resume:** run `make everyday-label` (about 7.5 h awake; it skips finished answers and grades). Then run `make distilbert-everyday`, `make export-everyday-router`, and `scripts/everyday_router_eval.py` with `--router current=runs/success-router-20261130 everyday=runs/success-router-everyday-20261130`. Prerequisites: Ollama running with `qwen2.5:1.5b`, `qwen2.5:7b` and `phi4:14b`, which is already pulled. Every phase appends as it goes; an interrupted line at the end of a file is dropped and redone.
