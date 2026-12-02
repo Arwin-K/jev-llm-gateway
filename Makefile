@@ -5,7 +5,8 @@ PYTHON ?= .venv/bin/python
 	laya-config setup-laya doctor-local chat route ui export-router \
 	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit \
 	setup-distilbert fetch-distilbert distilbert-success \
-	fetch-everyday everyday-manifest everyday-label distilbert-everyday export-everyday-router
+	fetch-everyday everyday-manifest everyday-answers everyday-label distilbert-everyday export-everyday-router \
+	everyday-colab-bundle everyday-colab-import
 
 # Install the locked, offline test environment without optional model stacks.
 setup-test:
@@ -148,14 +149,18 @@ fetch-everyday:
 everyday-manifest:
 	$(PYTHON) scripts/everyday_dataset.py --output $(EVERYDAY_MANIFEST)
 
-# ~8 h awake on an M3 Pro (18 GB), resumable: answers from qwen2.5:1.5b (~0.5 h) and qwen2.5:7b (~2.3 h),
-# then the judge grades all ~2,400 answers (~5.4 h; `ollama pull $(EVERYDAY_JUDGE)` first, 9.1 GB).
-everyday-label:
+# Answers only, as the CLI serves them (~2.8 h awake on an M3 Pro, resumable). The first half of
+# everyday-label, and the Mac half of the Colab split below.
+everyday-answers:
 	caffeinate -i sh -c '$(LABEL) generate --manifest $(EVERYDAY_MANIFEST) --tier small --model qwen2.5:1.5b \
 		--output runs/everyday-answers-small-$(EVERYDAY_RUN).jsonl && \
 	$(LABEL) generate --manifest $(EVERYDAY_MANIFEST) --tier medium --model qwen2.5:7b \
-		--output runs/everyday-answers-medium-$(EVERYDAY_RUN).jsonl && \
-	$(LABEL) judge --manifest $(EVERYDAY_MANIFEST) --judge-model $(EVERYDAY_JUDGE) \
+		--output runs/everyday-answers-medium-$(EVERYDAY_RUN).jsonl'
+
+# Everything on the Mac: ~8 h awake on an M3 Pro (18 GB), resumable: answers (~2.8 h), then the judge
+# grades all ~2,400 answers (~5.4 h; `ollama pull $(EVERYDAY_JUDGE)` first, 9.1 GB).
+everyday-label: everyday-answers
+	caffeinate -i sh -c '$(LABEL) judge --manifest $(EVERYDAY_MANIFEST) --judge-model $(EVERYDAY_JUDGE) \
 		--answers runs/everyday-answers-small-$(EVERYDAY_RUN).jsonl runs/everyday-answers-medium-$(EVERYDAY_RUN).jsonl \
 		--output runs/everyday-judgments-$(EVERYDAY_RUN).jsonl && \
 	$(LABEL) labels --manifest $(EVERYDAY_MANIFEST) --judgments runs/everyday-judgments-$(EVERYDAY_RUN).jsonl \
@@ -168,3 +173,13 @@ distilbert-everyday:
 
 export-everyday-router:
 	$(MAKE) export-router TRAIN_RESULTS="$(TRAIN_RESULTS) $(EVERYDAY_LABELS)" RUN=everyday-$(EVERYDAY_RUN)
+
+# Colab split (docs/EVERYDAY_ROUTER_DATA.md): answers stay on the Mac; the judge and retraining run in
+# notebooks/everyday_colab.ipynb on a GPU. Pack after everyday-answers finishes; import the notebook's zip.
+everyday-colab-bundle:
+	$(PYTHON) scripts/everyday_colab.py pack --everyday-run $(EVERYDAY_RUN) --judge-model $(EVERYDAY_JUDGE) \
+		--train-results $(TRAIN_RESULTS) --output runs/everyday-colab-bundle-$(EVERYDAY_RUN).zip
+
+everyday-colab-import:
+	@test -n "$(RESULTS)" || { echo "Usage: make everyday-colab-import RESULTS=<downloaded results zip>"; exit 2; }
+	$(PYTHON) scripts/everyday_colab.py unpack '$(RESULTS)'
