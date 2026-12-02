@@ -365,3 +365,18 @@ Current state:
 - Mac answering resumed at 11:36 and is running in the background. Small reached 827/1,206 at 11:42 (1.5 s per prompt); the 7B comes next, with about 1,176 to go at about 7 s each.
 - The bundle tool refuses to pack until every answer exists. The Colab notebook has not been run.
 - No grades, labels or retrained router exist yet.
+
+### Mac answers complete and Colab bundle built — 2026-12-02 13:59 America/Toronto
+
+Both local models have now answered the everyday manifest (1,206 prompts) on the Mac:
+
+| Model | Answered | Hit the 256-token cap | Mean time per answer |
+|---|---|---|---|
+| `qwen2.5:1.5b` | 1,205 | 451 | 1.73 s |
+| `qwen2.5:7b` | 1,206 | 636 | 6.52 s |
+
+The 7B run (1,176 prompts) took 11:58–13:58. One prompt, `everyday:dolly:6696` (validation), fails deterministically on the 1.5B: Ollama's token repeat limit returns HTTP 500. It is left out of the labels; see `docs/DECISIONS.md`.
+
+`make everyday-colab-bundle` wrote `runs/everyday-colab-bundle-20261130.zip` (2.0 MB, git-ignored; SHA-256 `f1d9be3a6090a5aa036ba7ba7499afc58c535dce910d602fbad9dc362ce29ee9`). It was built from source revision `5f903a6` and records Ollama 0.40.16 with the three model digests.
+
+Next step: run `notebooks/everyday_colab.ipynb` on a Colab GPU. It has not been run yet, and no grades, labels or retrained router exist.
