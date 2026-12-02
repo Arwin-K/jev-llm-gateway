@@ -80,3 +80,28 @@ def test_results_only_packs_runs_and_evidence(tmp_path, monkeypatch):
     (tmp_path / 'notes.txt').write_text('x')
     with pytest.raises(SystemExit, match='under runs/'):
         colab.main(['results', '--files', 'notes.txt', '--output', 'out2.zip'])
+
+
+def test_pack_accepts_only_the_listed_unanswered_prompts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'runs').mkdir()
+    manifest = [{'prompt_id': p} for p in ('a', 'b')]
+    (tmp_path / 'runs/everyday-manifest-r.jsonl').write_text('\n'.join(json.dumps(r) for r in manifest))
+    (tmp_path / 'runs/everyday-answers-small-r.jsonl').write_text('\n'.join(json.dumps(r) for r in [
+        {'prompt_id': 'a', 'status': 'ok', 'model': 'qwen2.5:1.5b'},
+        {'prompt_id': 'b', 'status': 'error', 'model': 'qwen2.5:1.5b', 'error': 'HTTPError: 500'}]))
+    (tmp_path / 'runs/everyday-answers-medium-r.jsonl').write_text('\n'.join(
+        json.dumps({'prompt_id': p, 'status': 'ok', 'model': 'qwen2.5:7b'}) for p in 'ab'))
+    (tmp_path / 'runs/day2-manifest.jsonl').write_text('{}')
+    (tmp_path / 'runs/t.jsonl').write_text('{}')
+    monkeypatch.setattr(colab, 'git', lambda *a: b'' if a[0] == 'status' else b'rev\n' if a[0] == 'rev-parse' else b'src')
+    monkeypatch.setattr(colab, 'ollama_facts', lambda url: ('0.40.16', {m: 'sha256:' + m for m in
+                                                                        ('qwen2.5:1.5b', 'qwen2.5:7b', 'phi4:14b')}))
+    base = ['pack', '--everyday-run', 'r', '--train-results', 'runs/t.jsonl']
+    with pytest.raises(SystemExit, match='small missing 1'):
+        colab.main([*base, '--output', 'runs/b1.zip'])
+    with pytest.raises(SystemExit, match='do have answers'):
+        colab.main([*base, '--allow-unanswered', 'b', 'a', '--output', 'runs/b2.zip'])
+    colab.main([*base, '--allow-unanswered', 'b', '--output', 'runs/b3.zip'])
+    index, _ = colab.read_zip(tmp_path / 'runs/b3.zip', colab.BUNDLE_KIND, ('runs/', 'scripts/'))
+    assert index['unanswered'] == {'small': {'b': 'HTTPError: 500'}}

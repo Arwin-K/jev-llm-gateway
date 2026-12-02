@@ -6,7 +6,8 @@ with the judge and retrains the router; the Mac packages and evaluates the resul
   pack     Mac: zip the committed scripts, the everyday manifest, both models' answers, the Mac pilot
            grades (for a Mac-vs-Colab judge agreement check) and the benchmark train inputs, with a
            SHA-256 for every file and the Mac's Ollama version and model digests. Refuses unless every
-           manifest prompt has an answer from both tiers.
+           manifest prompt has an answer from both tiers, apart from prompts named in --allow-unanswered
+           (each must really be unanswered; its last error is recorded and the labels step skips it).
   results  Colab: zip the files the notebook produced (runs/ and evidence/ only) the same way.
   unpack   Mac: verify every hash, then write files under runs/ and evidence/. Never overwrites a
            different file; an identical file is skipped.
@@ -100,10 +101,17 @@ def pack(args):
     manifest_path = Path(f'runs/everyday-manifest-{run}.jsonl')
     answers = {tier: Path(f'runs/everyday-answers-{tier}-{run}.jsonl') for tier in TIER_MODELS}
     manifest = read_jsonl(manifest_path)
-    gaps = answer_gaps(manifest, {tier: read_jsonl(path) for tier, path in answers.items()})
-    if any(gaps.values()):
+    rows = {tier: read_jsonl(path) for tier, path in answers.items()}
+    gaps = answer_gaps(manifest, rows)
+    missing = {pid for ids in gaps.values() for pid in ids}
+    allowed = set(args.allow_unanswered)
+    if missing - allowed:
         raise SystemExit('answers incomplete; finish `make everyday-answers` first: '
                          + ', '.join(f'{tier} missing {len(ids)}' for tier, ids in gaps.items()))
+    if allowed - missing:
+        raise SystemExit(f'--allow-unanswered lists prompts that do have answers: {sorted(allowed - missing)}')
+    unanswered = {tier: {pid: next(r.get('error') for r in reversed(rows[tier]) if r['prompt_id'] == pid)
+                         for pid in ids} for tier, ids in gaps.items() if ids}
     if git('status', '--porcelain', '--', *SCRIPTS).strip():
         raise SystemExit('commit the scripts first: the bundle carries the committed versions')
     files = {name: git('show', f'HEAD:{name}') for name in SCRIPTS}
@@ -123,7 +131,7 @@ def pack(args):
             'judge_model': args.judge_model, 'tier_models': TIER_MODELS,
             'train_results': [p.as_posix() for p in args.train_results],
             'mac_judgments': args.mac_judgments.as_posix() if args.mac_judgments.exists() else None,
-            'prompts': len(manifest)}
+            'prompts': len(manifest), 'unanswered': unanswered}
     write_zip(args.output, files, meta)
     print(json.dumps({k: v for k, v in meta.items() if k != 'train_results'}, indent=1))
     print(f'wrote {args.output} ({args.output.stat().st_size / 1e6:.1f} MB)')
@@ -173,6 +181,8 @@ def main(argv=None):
     p.add_argument('--mac-judgments', type=Path, default=None)
     p.add_argument('--judge-model', default='phi4:14b')
     p.add_argument('--ollama-url', default='http://127.0.0.1:11434')
+    p.add_argument('--allow-unanswered', nargs='*', default=[], metavar='PROMPT_ID',
+                   help='prompts that fail every retry (recorded in the bundle; labels skip them)')
     p.add_argument('--output', type=Path, required=True)
     r = sub.add_parser('results')
     r.add_argument('--files', type=Path, nargs='+', required=True)

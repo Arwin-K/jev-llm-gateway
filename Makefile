@@ -141,6 +141,8 @@ EVERYDAY_RUN ?= 20261130
 EVERYDAY_MANIFEST ?= runs/everyday-manifest-$(EVERYDAY_RUN).jsonl
 EVERYDAY_LABELS ?= runs/everyday-labels-$(EVERYDAY_RUN).jsonl
 EVERYDAY_JUDGE ?= phi4:14b
+# Prompts a model fails on every retry; recorded in the bundle and left out of the labels (docs/DECISIONS.md).
+EVERYDAY_UNANSWERED ?= everyday:dolly:6696
 LABEL := $(PYTHON) scripts/everyday_label.py
 
 fetch-everyday:
@@ -186,6 +188,7 @@ everyday-router-eval:
 # notebooks/everyday_colab.ipynb on a GPU. Pack after everyday-answers finishes; import the notebook's zip.
 everyday-colab-bundle:
 	$(PYTHON) scripts/everyday_colab.py pack --everyday-run $(EVERYDAY_RUN) --judge-model $(EVERYDAY_JUDGE) \
+		--allow-unanswered $(EVERYDAY_UNANSWERED) \
 		--train-results $(TRAIN_RESULTS) --output runs/everyday-colab-bundle-$(EVERYDAY_RUN).zip
 
 everyday-colab-import:

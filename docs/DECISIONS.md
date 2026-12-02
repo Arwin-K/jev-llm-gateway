@@ -182,3 +182,11 @@ Results recorded under v1 templates have different template fingerprints and are
 - **Which grades become labels.** Labels come only from Colab grades (`runs/everyday-judgments-colab-<run>.jsonl`), so one judge environment covers every label. The Mac pilot grades (`runs/everyday-judgments-<run>.jsonl`) are kept only for the agreement check.
 - **Unchanged.** The pass score (4), the test-split separation, and the adoption rule from 2026-11-30.
 - **Separate records.** Colab environment, timings and agreement are written to `evidence/everyday-colab-*-<run>.json` and recorded separately from Mac results.
+
+## One everyday prompt left out of the labels — 2026-12-02 America/Toronto
+
+- **What fails.** `qwen2.5:1.5b` fails on `everyday:dolly:6696`, a validation prompt that asks for the first letter of every sentence in a short passage. Ollama 0.40.16 aborts it with HTTP 500, "prediction aborted, token repeat limit reached": at temperature 0 the model loops.
+- **Evidence that it is deterministic.** It failed in the main run and on two retries at 13:59. `qwen2.5:7b` answered it normally. The CLI would also return an error for this prompt on the small tier.
+- **What happens to it.** Following the benchmark precedent, where repeated backend errors were left out of the binary outcomes, the prompt has no small-tier label. The labels step then drops it for both tiers. It is recorded as `unanswered` in the Colab bundle, along with its last error.
+- **Effect.** Everyday validation has 177 labelled prompts instead of 178. Training is unaffected.
+- **Not chosen.** Counting it as "small incorrect" would also be defensible. It was not chosen because no rule for it was registered before the labels existed.
