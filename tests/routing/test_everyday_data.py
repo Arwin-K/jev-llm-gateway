@@ -126,6 +126,42 @@ def test_generate_and_judge_append_resume_and_record_failures(tmp_path):
     assert calls == []
 
 
+def test_parallel_judge_grades_each_answer_once_and_records_host(tmp_path):
+    import threading
+    answers = tmp_path / 'answers.jsonl'
+    rows = [{'status': 'ok', 'prompt_id': f'everyday:casual:{i}', 'split': 'train', 'tier': tier, 'model': tier,
+             'answer': 'Hi', 'max_tokens': 256} for i in range(20) for tier in ('small', 'medium')]
+    answers.write_text('\n'.join(json.dumps(r) for r in rows))
+    manifest = [{'prompt_id': f'everyday:casual:{i}', 'split': 'train', 'prompt': 'hi'} for i in range(20)]
+    active, peak, lock = [0], [0], threading.Lock()
+
+    def fake_post(url, payload, timeout):
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        threading.Event().wait(0.01)
+        with lock:
+            active[0] -= 1
+        return {'message': {'content': json.dumps({'reason': 'r', 'score': 5})}}
+
+    judged = tmp_path / 'judged.jsonl'
+    jargs = Namespace(output=judged, answers=[answers], judge_model='judge', num_ctx=4096, url='u', timeout=1,
+                      workers=4, host='colab-test')
+    lab.judge(jargs, manifest, post=fake_post)
+    out = lab.read_jsonl(judged)
+    assert sorted((r['prompt_id'], r['tier']) for r in out) == sorted((r['prompt_id'], r['tier']) for r in rows)
+    assert all(r['judge_host'] == 'colab-test' and r['judge_workers'] == 4 for r in out)
+    assert 1 < peak[0] <= 4
+    lab.judge(jargs, manifest, post=lambda *a: pytest.fail('nothing left to grade'))
+
+
+def test_judge_rejects_zero_workers(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'm.jsonl').write_text(json.dumps(MANIFEST[0]))
+    with pytest.raises(SystemExit):
+        lab.main(['judge', '--manifest', 'm.jsonl', '--answers', 'a.jsonl', '--output', 'runs/j.jsonl', '--workers', '0'])
+
+
 def test_labels_apply_pass_score_and_keep_test_separate(tmp_path):
     judgments = tmp_path / 'j.jsonl'
     common = {'status': 'ok', 'judge_model': 'judge', 'judge_prompt_version': lab.PROMPT_VERSION}

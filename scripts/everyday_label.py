@@ -19,6 +19,7 @@ import sys
 import time
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 PROMPT_VERSION = 'everyday-judge-v1'
@@ -119,34 +120,53 @@ def generate(args, manifest, post=post):
 
 
 def judge(args, manifest, post=post):
+    """Grade every answer once. --workers > 1 sends that many requests at a time (pair it with Ollama's
+    OLLAMA_NUM_PARALLEL); records are written as each grade finishes, so resume still works by key."""
     by_id = {r['prompt_id']: r for r in manifest}
     answers = [a for path in args.answers for a in read_jsonl(path) if a.get('status') == 'ok' and a['prompt_id'] in by_id]
     done = {(r['prompt_id'], r['tier']) for r in read_jsonl(args.output) if r.get('status') == 'ok'}
     todo = [a for a in answers if (a['prompt_id'], a['tier']) not in done]
-    print(f'judge {args.judge_model}: {len(done)} done, {len(todo)} to go', flush=True)
+    workers = getattr(args, 'workers', 1)
+    host = getattr(args, 'host', None)
+    print(f'judge {args.judge_model}: {len(done)} done, {len(todo)} to go, {workers} at a time', flush=True)
+
+    def grade(a):
+        item = by_id[a['prompt_id']]
+        payload = {'model': args.judge_model, 'stream': False, 'format': SCHEMA,
+                   'messages': judge_messages(item['prompt'], a['answer'], item.get('reference'), a['max_tokens']),
+                   'options': {'temperature': 0, 'seed': 0, 'num_ctx': args.num_ctx}}
+        t0 = time.perf_counter()
+        try:
+            out = post(f'{args.url}/api/chat', payload, args.timeout)
+            score, reason = parse_judgment(out['message']['content'])
+            rec = {'status': 'ok', 'score': score, 'reason': reason}
+        except Exception as exc:
+            rec = {'status': 'error', 'error': f'{type(exc).__name__}: {exc}'}
+        rec.update(prompt_id=a['prompt_id'], split=a['split'], tier=a['tier'], model=a['model'],
+                   judge_model=args.judge_model, judge_prompt_version=PROMPT_VERSION, judge_workers=workers,
+                   duration_s=round(time.perf_counter() - t0, 3))
+        if host:
+            rec['judge_host'] = host
+        return rec
+
+    pool = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
+    if pool:
+        results = (f.result() for f in as_completed([pool.submit(grade, a) for a in todo]))
+    else:
+        results = map(grade, todo)
     started = time.perf_counter()
-    with open_for_append(args.output) as stream:
-        for n, a in enumerate(todo, 1):
-            item = by_id[a['prompt_id']]
-            payload = {'model': args.judge_model, 'stream': False, 'format': SCHEMA,
-                       'messages': judge_messages(item['prompt'], a['answer'], item.get('reference'), a['max_tokens']),
-                       'options': {'temperature': 0, 'seed': 0, 'num_ctx': args.num_ctx}}
-            t0 = time.perf_counter()
-            try:
-                out = post(f'{args.url}/api/chat', payload, args.timeout)
-                score, reason = parse_judgment(out['message']['content'])
-                rec = {'status': 'ok', 'score': score, 'reason': reason}
-            except Exception as exc:
-                rec = {'status': 'error', 'error': f'{type(exc).__name__}: {exc}'}
-            rec.update(prompt_id=a['prompt_id'], split=a['split'], tier=a['tier'], model=a['model'],
-                       judge_model=args.judge_model, judge_prompt_version=PROMPT_VERSION,
-                       duration_s=round(time.perf_counter() - t0, 3))
-            stream.write(json.dumps(rec, sort_keys=True) + '\n')
-            stream.flush()
-            if n % 25 == 0 or n == len(todo):
-                rate = (time.perf_counter() - started) / n
-                print(f'{time.strftime("%H:%M:%S")} judged {n}/{len(todo)} {rate:.1f}s/answer '
-                      f'eta {rate * (len(todo) - n) / 60:.0f} min', flush=True)
+    try:
+        with open_for_append(args.output) as stream:
+            for n, rec in enumerate(results, 1):
+                stream.write(json.dumps(rec, sort_keys=True) + '\n')
+                stream.flush()
+                if n % 25 == 0 or n == len(todo):
+                    rate = (time.perf_counter() - started) / n
+                    print(f'{time.strftime("%H:%M:%S")} judged {n}/{len(todo)} {rate:.1f}s/answer '
+                          f'eta {rate * (len(todo) - n) / 60:.0f} min', flush=True)
+    finally:
+        if pool:  # an interrupted run drops queued grades; they are redone on resume
+            pool.shutdown(wait=False, cancel_futures=True)
 
 
 def labels(args, manifest):
@@ -191,6 +211,8 @@ def main(argv=None):
     j.add_argument('--answers', type=Path, nargs='+', required=True)
     j.add_argument('--judge-model', default='phi4:14b')
     j.add_argument('--num-ctx', type=int, default=4096)
+    j.add_argument('--workers', type=int, default=1, help='concurrent grading requests (GPU hosts; default 1)')
+    j.add_argument('--host', help='where the judge ran, recorded in every row (e.g. colab-a100)')
     lab = sub.choices['labels']
     lab.add_argument('--judgments', type=Path, required=True)
     lab.add_argument('--tiers', nargs='+', default=['small', 'medium'])
@@ -198,6 +220,8 @@ def main(argv=None):
     lab.add_argument('--output', type=Path, required=True)
     lab.add_argument('--test-output', type=Path, required=True)
     args = parser.parse_args(argv)
+    if getattr(args, 'workers', 1) < 1:
+        parser.error('--workers must be at least 1')
     for path in [getattr(args, 'output', None), getattr(args, 'test_output', None)]:
         if path and not path.resolve().is_relative_to(Path('runs').resolve()):
             parser.error('outputs hold model answers and must be under runs/ (git-ignored)')
