@@ -349,3 +349,19 @@ The benchmark-trained router sent "hello" to the 7B and kept nothing on the smal
 No result for a retrained router exists yet.
 
 **Resume:** run `make everyday-label` (about 7.5 h awake; it skips finished answers and grades). Then run `make distilbert-everyday`, `make export-everyday-router`, and `scripts/everyday_router_eval.py` with `--router current=runs/success-router-20261130 everyday=runs/success-router-everyday-20261130`. Prerequisites: Ollama running with `qwen2.5:1.5b`, `qwen2.5:7b` and `phi4:14b`, which is already pulled. Every phase appends as it goes; an interrupted line at the end of a file is dropped and redone.
+
+## Everyday labels split between the Mac and Colab — 2026-12-02 America/Toronto
+
+At the user's request (option B), only answering stays on the Mac. Grading and retraining move to a Colab GPU. The split is pre-registered in `docs/DECISIONS.md` (2026-12-02), and the workflow is in `docs/EVERYDAY_ROUTER_DATA.md`.
+
+What changed:
+- `everyday_label.py judge` gained `--workers` (parallel requests) and `--host`. Both are recorded in every grade row.
+- `scripts/everyday_colab.py` packs a bundle with a SHA-256 for every file, and imports results without overwriting existing files.
+- `notebooks/everyday_colab.ipynb` checks Ollama version and judge digest parity with the Mac and applies a 54/60 pilot agreement gate. It grades resumably on Drive and retrains on CUDA.
+- New Make targets: `everyday-answers`, `everyday-colab-bundle`, `everyday-colab-import` and `everyday-router-eval`.
+- `make verify` passed 216 tests (1 skipped), and the CI Ruff command passed.
+
+Current state:
+- Mac answering resumed at 11:2x and is running in the background. Small reached 827/1,206 at 11:42 (1.5 s per prompt); the 7B comes next, with about 1,176 to go at about 7 s each.
+- The bundle tool refuses to pack until every answer exists. The Colab notebook has not been run.
+- No grades, labels or retrained router exist yet.
