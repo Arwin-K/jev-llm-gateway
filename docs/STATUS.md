@@ -362,6 +362,6 @@ What changed:
 - `make verify` passed 216 tests (1 skipped), and the CI Ruff command passed.
 
 Current state:
-- Mac answering resumed at 11:2x and is running in the background. Small reached 827/1,206 at 11:42 (1.5 s per prompt); the 7B comes next, with about 1,176 to go at about 7 s each.
+- Mac answering resumed at 11:36 and is running in the background. Small reached 827/1,206 at 11:42 (1.5 s per prompt); the 7B comes next, with about 1,176 to go at about 7 s each.
 - The bundle tool refuses to pack until every answer exists. The Colab notebook has not been run.
 - No grades, labels or retrained router exist yet.
