@@ -17,3 +17,17 @@ The notebook's vLLM version is a starting pin, not a verified Colab combination.
 ## DistilBERT training notebook
 
 `day3_distilbert.ipynb` is a user-started virtual GPU workflow. Commit the source first, make a SHA-256-verified source zip, and upload private train/validation label JSONL files separately. The notebook checks CUDA before and after installing dependencies, validates the three-tier recorded-cost labels and split separation without printing prompt text, uses the pinned model revision shown in the notebook, and downloads the trained artifact plus runtime metadata. It does not provision compute, create labels, use the held-out test split, or run paid services. The current project audit found no trainable labels yet; see `docs/STATUS.md` and `docs/EXPERIMENTS.md`.
+
+## Everyday router: grading and retraining on Colab
+
+`everyday_colab.ipynb` is the Colab half of the everyday-router split described in `docs/EVERYDAY_ROUTER_DATA.md`. The Mac answers every prompt with both local models (`make everyday-answers`) and packs a SHA-256-indexed bundle (`make everyday-colab-bundle`). The bundle contains committed scripts, the manifest, answers, Mac pilot grades and benchmark train inputs. The notebook then does the following:
+- verifies the bundle;
+- installs the Mac's Ollama version and refuses a judge whose digest differs from the Mac's;
+- checks Mac-versus-Colab judge agreement against the pre-registered gate;
+- grades every answer (resumable from Drive) and writes labels, with the test split in its own file;
+- retrains DistilBERT on CUDA;
+- returns a hashed results zip.
+
+Import it with `make everyday-colab-import RESULTS=<zip>`, then run `make export-everyday-router` and `make everyday-router-eval`. Ollama stays on loopback inside the runtime. The notebook does not provision compute or call paid services.
+
+The old `day3_distilbert.ipynb` expects the retired three-tier recorded-cost labels and does not apply to this router.

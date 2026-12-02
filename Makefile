@@ -6,7 +6,7 @@ PYTHON ?= .venv/bin/python
 	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit \
 	setup-distilbert fetch-distilbert distilbert-success \
 	fetch-everyday everyday-manifest everyday-answers everyday-label distilbert-everyday export-everyday-router \
-	everyday-colab-bundle everyday-colab-import
+	everyday-colab-bundle everyday-colab-import everyday-router-eval
 
 # Install the locked, offline test environment without optional model stacks.
 setup-test:
@@ -173,6 +173,14 @@ distilbert-everyday:
 
 export-everyday-router:
 	$(MAKE) export-router TRAIN_RESULTS="$(TRAIN_RESULTS) $(EVERYDAY_LABELS)" RUN=everyday-$(EVERYDAY_RUN)
+
+# Score validation once, current vs everyday router, per the pre-registered adoption rule (docs/DECISIONS.md).
+everyday-router-eval:
+	HF_HUB_OFFLINE=1 .venv-laya/bin/python scripts/everyday_router_eval.py \
+		--manifests runs/day2-manifest.jsonl $(EVERYDAY_MANIFEST) \
+		--validation-results $(VALIDATION_RESULTS) $(EVERYDAY_LABELS) \
+		--router current=runs/success-router-20261130 everyday=runs/success-router-everyday-$(EVERYDAY_RUN) \
+		--output evidence/everyday-router-eval-$(EVERYDAY_RUN).json
 
 # Colab split (docs/EVERYDAY_ROUTER_DATA.md): answers stay on the Mac; the judge and retraining run in
 # notebooks/everyday_colab.ipynb on a GPU. Pack after everyday-answers finishes; import the notebook's zip.
