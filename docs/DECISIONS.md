@@ -167,3 +167,18 @@ Results recorded under v1 templates have different template fingerprints and are
 - **Labels.** Both local models answer exactly as the CLI serves them (256 output tokens; temperature 0 and seed 0, like the benchmark runs). `phi4:14b` (MIT) grades each answer on a fixed 1–5 rubric, blind to the model. It is a different family from the Qwen models it grades, to avoid self-preference, and it sees Dolly's human answer as a reference. **Score ≥ 4 counts as correct.** Labels use the benchmark result format; test-split labels go to a separate file that no training or selection step reads. The judge is a proxy for correctness: a 60-answer pilot looked sensible (it caught factual errors and gave brief greeting replies a 5), but it is not a human audit.
 - **Training.** One DistilBERT model is trained on benchmark train (1,497) plus everyday train, using the unchanged rule: group-aware 5-fold out-of-fold AURC on train only, mean over tiers, the same grid; temperatures fit on out-of-fold predictions. Thresholds are recomputed on the combined train out-of-fold predictions.
 - **Evaluation and adoption (fixed now, before labels exist).** Score validation once and report benchmark and everyday results separately: per-tier AURC, routing shares and kept accuracy at the 0.90 target, against the current router (`success-router-20261130`) and same-share random baselines. The new router replaces the CLI default only if (1) on everyday validation its mean AURC is lower than the current router's and the 0.90 target keeps some prompts on the small model, and (2) on benchmark validation its mean AURC is no more than 0.010 worse. Otherwise the current default stays and the result is reported as is.
+
+## Everyday labels: grade and retrain on Colab, answer on the Mac (pre-registered) — 2026-12-02 America/Toronto
+
+- **Why.** Grading all ~2,400 everyday answers with `phi4:14b` takes about 5.4 h on the M3 Pro (8.0 s per grade). The user chose to keep answering on the Mac and move grading and retraining to a Colab GPU.
+- **What stays on the Mac.** Both local models answer every prompt on the Mac, as the CLI serves them, so the 2026-11-30 rule "answer exactly as the CLI serves them" holds unchanged. The 577 small answers already made continue in the same files.
+- **What moves to Colab.** Two steps run in `notebooks/everyday_colab.ipynb`:
+  - The judge runs under the Mac's Ollama version (0.40.16), and only if its digest equals the Mac's `phi4:14b` (`ac896e5b8b34…`).
+  - The DistilBERT retrain runs on CUDA with the unchanged grid, folds and train-only selection rule.
+- **What differs from the Mac.** On Colab the judge runs on CUDA instead of Metal, with 2–6 concurrent requests (`OLLAMA_NUM_PARALLEL`) instead of one. At temperature 0, both can change some grades. Every judgment row records `judge_host` and `judge_workers`.
+- **Agreement gate (fixed before any Colab grade exists).** Colab first re-grades the 60 Mac pilot answers (the first 30 manifest prompts).
+  - At least 54 of 60 pass/fail outcomes (score ≥ 4) must agree with the Mac's grades. If fewer agree, grading stops and the result is reported; Colab grades are not used for labels.
+  - Exact-score agreement is reported but not gated.
+- **Which grades become labels.** Labels come only from Colab grades (`runs/everyday-judgments-colab-<run>.jsonl`), so one judge environment covers every label. The Mac pilot grades (`runs/everyday-judgments-<run>.jsonl`) are kept only for the agreement check.
+- **Unchanged.** The pass score (4), the test-split separation, and the adoption rule from 2026-11-30.
+- **Separate records.** Colab environment, timings and agreement are written to `evidence/everyday-colab-*-<run>.json` and recorded separately from Mac results.

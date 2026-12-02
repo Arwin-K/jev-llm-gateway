@@ -159,3 +159,15 @@ On 2026-11-22, the optional CPU Compose overlay was built and run on Docker Desk
 Prepared `notebooks/day3_distilbert.ipynb` for a user-started Colab or compatible CUDA runtime. It verifies a committed source archive by SHA-256, checks GPU availability, installs training dependencies without requesting a Torch replacement, verifies the Torch build stays unchanged, accepts only private train/validation label files, enforces all three recorded-cost tiers and split separation, pins the base-model repository revision, invokes the existing trainer, checks artifact metadata/reload evidence, and downloads a run-specific artifact archive. The notebook was not executed on a GPU; no checkpoint was downloaded, and no training or evaluation run occurred.
 
 The notebook remains gated on real, comparable three-tier labels. The latest audit still reports zero labeled train and validation rows, with frontier outcomes absent and local recorded charges unknown. Prepare nonempty label files locally only after those prerequisites are met.
+
+## Colab profile for everyday grading and retraining — 2026-12-02 America/Toronto
+
+`notebooks/everyday_colab.ipynb` defines a separate Colab profile:
+- **Ollama:** pinned to the Mac's 0.40.16, listening on loopback only.
+- **Model files:** stored on the runtime's local disk.
+- **Judge:** `phi4:14b`, which must match the Mac's digest.
+- **Concurrent grading:** 2, 4 or 6 requests, chosen from GPU memory.
+- **Results:** finished grades and training outputs are kept on the user's Google Drive.
+- **Training packages:** Colab's preinstalled PyTorch and Transformers are used as-is. Their versions are recorded rather than pinned.
+
+The run writes its actual GPU, driver, CUDA, Python, package versions and timings to `evidence/everyday-colab-environment-<run>.json`. As of this entry the notebook has not been run; no Colab GPU has been allocated, and Mac and Colab results are not yet mixed anywhere.

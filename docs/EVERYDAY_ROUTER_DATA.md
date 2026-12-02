@@ -37,6 +37,36 @@ make distilbert-everyday       # retrain the router on benchmark + everyday labe
 make export-everyday-router    # package it for the CLI
 ```
 
+### Faster: grade and retrain on a Colab GPU
+
+Answering stays on the Mac, so the labels describe the models as the CLI serves them. Grading (about 5.4 h of the 8 h on an M3 Pro) and retraining move to Colab:
+
+```bash
+make everyday-answers          # Mac, ~2.8 h awake from scratch; resumable
+make everyday-colab-bundle     # Mac: runs/everyday-colab-bundle-<EVERYDAY_RUN>.zip, SHA-256 per file
+```
+
+1. Put the bundle in `MyDrive/everyday-colab/`.
+2. Open `notebooks/everyday_colab.ipynb` in Colab on a GPU runtime and choose **Run all**.
+
+The notebook:
+- verifies the bundle;
+- installs the Mac's Ollama version;
+- refuses a judge whose digest differs from the Mac's;
+- re-grades the 60 Mac pilot answers and stops if fewer than 54 pass/fail outcomes agree (`docs/DECISIONS.md`, 2026-12-02);
+- grades everything else, resumably on Drive;
+- writes the labels, keeping test labels in their own file;
+- retrains DistilBERT on CUDA;
+- downloads a hashed results zip.
+
+Back on the Mac:
+
+```bash
+make everyday-colab-import RESULTS=~/Downloads/everyday-colab-results-<run>-<time>.zip
+make export-everyday-router
+make everyday-router-eval      # validation once, against the pre-registered adoption rule
+```
+
 To cover more of the traffic you actually see, add groups to `data/everyday_casual_v1.json` (or a new version of it) and rerun. Answers and grades already in place are kept.
 
 ## Results
