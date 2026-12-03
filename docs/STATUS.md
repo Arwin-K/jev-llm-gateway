@@ -425,3 +425,9 @@ Real local checks without a key:
 - `chat --web` explains the missing key and answers from the model's own knowledge. The 7B said the latest Ollama release was "in early 2023", which shows the gap web access addresses.
 
 No request has reached ollama.com yet. A real search needs the user's key in `.env.laya`.
+
+### First real web requests — 2026-12-03
+
+With the user's key in `.env.laya`, `doctor` reported web available. One real `web_search` and one `web_fetch` request to ollama.com both returned **HTTP 402**: "Add usage credits to use web search, or subscribe". So this account has no free web-search allowance, contrary to Ollama's documentation.
+
+The CLI previously showed this only as "HTTP 402". It now names the cause and links to the plans page. No web result has reached a model yet. Real web access needs Ollama credits or a subscription, or a different search provider.

@@ -102,7 +102,8 @@ A web turn shows `web: N result(s)` in its route badge, with the sources under t
 
 **Costs and limits**
 - **Machine load:** each web turn adds one HTTPS request, about 1 s, plus up to about 3,000 characters for the model to read. That is roughly 750 extra tokens, a few seconds at most on the 7B. Nothing extra stays loaded in memory.
-- **Free tier:** the free Ollama tier is rate-limited, and Ollama does not publish exact quotas. If a search fails, the reason is shown (for example "rate limit reached (HTTP 429)") and the model answers from its own knowledge.
+- **Not free in practice:** Ollama's docs describe web search as included with a free account. On 2026-12-03, though, this project's key got HTTP 402 "Add usage credits to use web search, or subscribe" for both search and fetch. Web access needs Ollama usage credits or a subscription; the CLI says so when that happens.
+- **Free tier:** where it is available, the free Ollama tier is rate-limited, and Ollama does not publish exact quotas. If a search fails, the reason is shown (for example "rate limit reached (HTTP 429)") and the model answers from its own knowledge.
 - **Privacy:** in `auto` mode, any message that matches the time-sensitive wording is sent to ollama.com as a search query. Use `manual` if you would rather decide each time.
 - **Reliability:** web text can be wrong, or can try to instruct the model. The prompt tells the model to treat it as information only. The model cannot act on anything, but it can still repeat a wrong claim, so check the cited sources.
 - **Long conversations:** results must fit the 7B's 4,096-token window under the CLI's conservative length estimate. In a long conversation there may be no room; the CLI says so, and `/clear` starts fresh.

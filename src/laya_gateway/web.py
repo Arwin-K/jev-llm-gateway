@@ -132,6 +132,9 @@ class WebClient:
             raise WebError(f'web {name.split("_")[1]} failed: {type(exc).__name__}') from None
         if response.status_code in (401, 403):
             raise WebError(f'the Ollama API key was rejected (HTTP {response.status_code})')
+        if response.status_code == 402:
+            raise WebError('Ollama requires usage credits or a subscription for web search on this account '
+                           '(HTTP 402; see https://ollama.com/plans)')
         if response.status_code == 429:
             raise WebError('the Ollama web search rate limit was reached (HTTP 429)')
         if response.status_code >= 400:

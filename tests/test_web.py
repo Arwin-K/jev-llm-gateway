@@ -68,7 +68,7 @@ def test_fetch_request_shape_and_parsing():
     assert sources == (web.Source('Post', 'https://example.com/post', 'Body'),)
 
 
-@pytest.mark.parametrize('status, text', [(401, 'rejected'), (403, 'rejected'), (429, 'rate limit'), (500, 'HTTP 500')])
+@pytest.mark.parametrize('status, text', [(401, 'rejected'), (402, 'usage credits'), (403, 'rejected'), (429, 'rate limit'), (500, 'HTTP 500')])
 def test_http_errors_are_explained_without_the_key(status, text):
     with pytest.raises(web.WebError, match=text) as caught:
         asyncio.run(client_for(search_handler([], status=status)).search('q', 3))
