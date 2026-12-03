@@ -130,7 +130,7 @@ def describe_route(tier, model, decision):
     if decision is None:
         return f"route: {tier} ({model}) [explicit]"
     detail = decision.raw_value if isinstance(decision.raw_value, str) else decision.policy
-    extra = f"; {decision.fallback_reason}" if decision.fallback_reason else ""
+    extra = f"; {decision.fallback_reason}" if decision.fallback_reason and decision.fallback_reason != detail else ""
     return f"route: {tier} ({model}) via {decision.policy} in {decision.duration_ms:.0f} ms: {detail}{extra}"
 
 

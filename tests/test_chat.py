@@ -120,3 +120,13 @@ def test_cli_describes_web_use():
     assert describe_web(search, True) == "web: 2 search result(s) (fresh); raised from small to medium for a web answer"
     fetch = WebContext("fetch", "https://x", "link", (Source("t", "https://x", "c"),))
     assert describe_web(fetch, False) == "web: fetched https://x (link)"
+
+
+def test_route_line_does_not_repeat_an_identical_fallback_reason():
+    from types import SimpleNamespace
+    from laya_gateway.cli import describe_route
+    reason = "no cheaper tier cleared its threshold"
+    decision = SimpleNamespace(raw_value=reason, policy="success-cascade", fallback_reason=reason, duration_ms=80.0)
+    assert describe_route("medium", "qwen2.5:7b", decision).count(reason) == 1
+    decision.fallback_reason = "other note"
+    assert describe_route("medium", "qwen2.5:7b", decision).endswith("; other note")
