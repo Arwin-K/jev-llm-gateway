@@ -53,7 +53,7 @@ doctor-local:
 chat:
 	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
 	@test -n "$(PROMPT)" || { echo "Usage: make chat PROMPT='your question' [MODEL=auto|small|medium|frontier]"; exit 2; }
-	@set -a; . ./.env.laya; set +a; HF_HUB_OFFLINE=1 .venv-laya/bin/laya-gateway chat --show-route --model '$(if $(MODEL),$(MODEL),auto)' '$(PROMPT)'
+	@set -a; . ./.env.laya; set +a; HF_HUB_OFFLINE=1 .venv-laya/bin/laya-gateway chat --show-route --model '$(if $(MODEL),$(MODEL),auto)' $(if $(filter 1 yes true,$(WEB)),--web,) '$(PROMPT)'
 
 # Interactive terminal chat: every message is routed; /help lists commands.
 # Textual draws on stderr, so it must not be redirected.

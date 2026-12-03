@@ -198,3 +198,17 @@ Results recorded under v1 templates have different template fingerprints and are
 - **Basis.** On validation, scored once, the router ranks everyday prompts much better: mean AURC 0.220 vs 0.404. At the 0.90 target its kept accuracy on everyday prompts is 0.882, where the old router's is 0.711, below the 0.751 of a same-share random router. It is also slightly better on benchmarks, with mean AURC 0.149 vs 0.154.
 - **Trade-off accepted.** With a frontier model enabled it escalates more prompts: 62% of everyday and 38% of benchmark validation, against 20% and 28% for the old router. Without one, both routers send every prompt to the 7B, so local compute is unchanged.
 - **Still open.** Keeping prompts on the small model remains an open goal. Any follow-up needs its own pre-registration. The held-out test is still unread.
+
+## Optional web access through Ollama's hosted web search — 2026-12-03 America/Toronto
+
+- **Request.** The user asked for Qwen to have internet access through the Ollama web search API key.
+- **Design.** The CLI retrieves results and adds them to a single turn; the model never browses.
+  - Keeps the product light: one HTTPS request and about 750 extra prompt tokens per web turn, with no new model, service or container.
+  - Endpoints: `POST https://ollama.com/api/web_search` (`query`, `max_results` ≤ 10) and `POST https://ollama.com/api/web_fetch` (`url`), with a Bearer key, as documented at docs.ollama.com/capabilities/web-search.
+- **When it runs.** Default `auto`: on explicit request, on links, and on time-sensitive wording, which is a keyword rule and not a model call, so ordinary turns cost nothing extra.
+  - Without a key, auto mode does nothing; `doctor` and the status bar show the missing key.
+  - Explicit requests explain what is missing.
+- **Routing.** Web turns are lifted from small to medium in automatic routing only. The router itself is unchanged and still scores the user's own words. Effects on routing quality are unmeasured.
+- **Context.** Results are sized to the room left under the CLI's one-token-per-byte admission estimate for the 7B's 4,096-token window, so web turns are never refused for length. They are kept out of the saved conversation.
+- **Failures.** Failures (key rejected, rate limit, network, empty results) never block a turn; the note says the model answered from its own knowledge. Error messages never include the key.
+- **Not measured.** Answer quality with web results, the free tier's actual limits, and keyword-trigger precision have not been evaluated. Only offline tests with a mock transport exist until a real key is configured.

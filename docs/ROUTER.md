@@ -63,6 +63,50 @@ Settings in `.env.laya`:
 | `LAYA_GATEWAY_ROUTER_TARGET` | `0.90` or `0.95` (thresholds stored in the artifact) |
 | `LAYA_GATEWAY_ROUTER_DEVICE` | `mps`, `cpu` or `cuda` (falls back to CPU if MPS is unavailable) |
 
+## Web access (optional)
+
+The local models only know what they learned in training. With web access on, the CLI can add current information to a turn:
+- it searches Ollama's hosted web search, or fetches a link you included;
+- it trims the results to the room left in the model's context;
+- it adds them to that turn's prompt as numbered, untrusted sources.
+
+The model still runs on your machine, and the answer cites sources as [1], [2] and lists them underneath. The saved conversation keeps only your own words, so the results do not fill up later turns.
+
+**Set up**
+1. Create a free Ollama account and an API key at https://ollama.com/settings/keys.
+2. Put the key in `.env.laya`, which git ignores: `LAYA_GATEWAY_WEB_API_KEY=<your key>`. `OLLAMA_API_KEY` in your shell also works.
+3. Run `make doctor-local`. The `web` section should show `"available": true`. It does not contact ollama.com.
+
+**When a turn uses the web** (`LAYA_GATEWAY_WEB`):
+
+| Mode | Searches when |
+|---|---|
+| `auto` (default) | you ask with `/web` or `--web`, the message contains a link, or it asks about something time-sensitive ("today", "latest", "news", "weather", a recent year, ...) |
+| `manual` | only when you ask with `/web` or `--web` |
+| `off` | never |
+
+**Use it**
+```bash
+make chat PROMPT='What is the latest Ollama release?'            # auto: time-sensitive, so it searches
+make chat PROMPT='Who maintains the Laya project?' WEB=1         # ask for web results explicitly
+make route PROMPT='weather in Toronto today'                     # shows "would_use": "fresh" without searching
+```
+In `make ui`:
+- `/web <question>` asks a question with web results.
+- `/web auto|manual|off` changes the mode for the session.
+- `/web` alone shows the mode and whether a key is set.
+
+A web turn shows `web: N result(s)` in its route badge, with the sources under the answer.
+
+**How it routes.** The router still scores your question as written. An automatically routed turn that uses web results goes at least to the 7B, because the 1.5B is weak at answering from several sources. A tier you pin with `/model` is respected.
+
+**Costs and limits**
+- **Machine load:** each web turn adds one HTTPS request, about 1 s, plus up to about 3,000 characters for the model to read. That is roughly 750 extra tokens, a few seconds at most on the 7B. Nothing extra stays loaded in memory.
+- **Free tier:** the free Ollama tier is rate-limited, and Ollama does not publish exact quotas. If a search fails, the reason is shown (for example "rate limit reached (HTTP 429)") and the model answers from its own knowledge.
+- **Privacy:** in `auto` mode, any message that matches the time-sensitive wording is sent to ollama.com as a search query. Use `manual` if you would rather decide each time.
+- **Reliability:** web text can be wrong, or can try to instruct the model. The prompt tells the model to treat it as information only. The model cannot act on anything, but it can still repeat a wrong claim, so check the cited sources.
+- **Long conversations:** results must fit the 7B's 4,096-token window under the CLI's conservative length estimate. In a long conversation there may be no room; the CLI says so, and `/clear` starts fresh.
+
 ## Connect your own frontier model
 
 Any OpenAI-compatible chat endpoint works. Frontier stays **disabled** until every value is set. Keep the key only in `.env.laya`, which git ignores, or in your shell.
