@@ -12,7 +12,7 @@ from .routing.contracts import Decision, require_eligible
 from .routing.laya_choice import LayaChoiceRouter
 from .routing.laya_runtime import LayaRuntime
 from .transport import BackendTransport
-from .web import WebClient, WebContext, gather
+from .web import SearxngClient, WebContext, gather, read_page
 
 TIERS = {"auto", "small", "medium", "frontier"}
 LOCAL = ("small", "medium")
@@ -67,7 +67,8 @@ async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
                          router=None,
                          budget: FrontierBudget | None = None,
                          web: bool | None = None,
-                         web_client: WebClient | None = None) -> ChatResult:
+                         web_client: SearxngClient | None = None,
+                         web_reader=None) -> ChatResult:
     """Route (for auto), then generate on one backend. Frontier is used only when enabled and budgeted.
 
     web: None follows LAYA_GATEWAY_WEB, True asks for web results, False skips them. A web turn routed
@@ -85,7 +86,8 @@ async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
     selected = tier
     context, note, floored = None, None, False
     if web is not False:
-        context, note = await gather(settings, messages, prompt, limit, force=bool(web), client=web_client)
+        context, note = await gather(settings, messages, prompt, limit, force=bool(web), client=web_client,
+                                     reader=web_reader or read_page)
     owns_transport = transport is None
     transport = transport or BackendTransport(settings.timeout_seconds)
     try:

@@ -78,8 +78,10 @@ class Settings:
     cache_ttl_seconds: int = 86400
     cache_similarity_only_enabled: bool = False
     web_mode: str = "auto"
-    web_max_results: int = 3
+    web_max_results: int = 5
     web_max_chars: int = 3000
+    web_searxng_url: str = "http://127.0.0.1:8888"
+    web_read_pages: int = 1
 
     def __post_init__(self):
         if not self.laya_model.strip() or self.laya_max_requests < 0 or self.laya_max_input_units < 0:
@@ -112,9 +114,14 @@ class Settings:
         if self.web_mode not in {"auto", "manual", "off"}:
             raise ConfigError("LAYA_GATEWAY_WEB must be auto, manual or off")
         if not 1 <= self.web_max_results <= 10:
-            raise ConfigError("web max results must be between 1 and 10 (the Ollama API maximum)")
+            raise ConfigError("web max results must be between 1 and 10")
         if not 500 <= self.web_max_chars <= 20000:
             raise ConfigError("web max chars must be between 500 and 20000")
+        searxng = urlparse(self.web_searxng_url)
+        if searxng.scheme not in {"http", "https"} or not searxng.netloc or searxng.username or searxng.password:
+            raise ConfigError("LAYA_GATEWAY_WEB_SEARXNG_URL must be an absolute HTTP(S) URL without credentials")
+        if not 0 <= self.web_read_pages <= 3:
+            raise ConfigError("web pages to read must be between 0 and 3")
         if self.cache_ttl_seconds < 1 or not self.cache_namespace:
             raise ConfigError("cache TTL and namespace must be positive/nonempty")
 
@@ -207,6 +214,8 @@ def from_env():
         cache_ttl_seconds=integer(prefix + "CACHE_TTL_SECONDS", "86400"),
         cache_similarity_only_enabled=os.getenv(prefix + "CACHE_SIMILARITY_ONLY_ENABLED", "false").lower() == "true",
         web_mode=os.getenv(prefix + "WEB", "auto").lower(),
-        web_max_results=integer(prefix + "WEB_MAX_RESULTS", "3"),
+        web_max_results=integer(prefix + "WEB_MAX_RESULTS", "5"),
         web_max_chars=integer(prefix + "WEB_MAX_CHARS", "3000"),
+        web_searxng_url=os.getenv(prefix + "WEB_SEARXNG_URL", "http://127.0.0.1:8888"),
+        web_read_pages=integer(prefix + "WEB_READ_PAGES", "1"),
     )

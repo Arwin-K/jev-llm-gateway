@@ -63,21 +63,25 @@ def test_explicit_local_tier_skips_laya_decision():
 
 def web_client(seen):
     import httpx
-    from laya_gateway.web import WebClient
+    from laya_gateway.web import SearxngClient
 
     def handler(request):
         seen.append(request)
         return httpx.Response(200, json={'results': [
             {'title': 'Release notes', 'url': 'https://example.com/r', 'content': 'Version 9 shipped this week.'}]})
-    return WebClient('k', transport=httpx.MockTransport(handler))
+    return SearxngClient('http://127.0.0.1:8888', transport=httpx.MockTransport(handler))
 
 
-def test_web_turn_adds_results_and_lifts_small_to_medium(monkeypatch):
-    monkeypatch.setenv("LAYA_GATEWAY_WEB_API_KEY", "k")
+async def no_pages(url, timeout=None):
+    from laya_gateway.web import WebError
+    raise WebError('page reading disabled in this test')
+
+
+def test_web_turn_adds_results_and_lifts_small_to_medium():
     settings = from_env()
     runtime, transport, seen = FakeRuntime(settings), FakeTransport(), []
     result = asyncio.run(complete_local(settings, "what is the latest release?", runtime=runtime,
-                                        transport=transport, web_client=web_client(seen)))
+                                        transport=transport, web_client=web_client(seen), web_reader=no_pages))
     assert len(seen) == 1
     assert result.tier == "medium" and result.web_floor and result.decision.tier == "small"
     sent = transport.calls[0][1]["messages"]
@@ -86,40 +90,42 @@ def test_web_turn_adds_results_and_lifts_small_to_medium(monkeypatch):
     assert result.web.citation_lines() == ["[1] Release notes — https://example.com/r"]
 
 
-def test_web_can_be_skipped_or_requested_per_call(monkeypatch):
-    monkeypatch.setenv("LAYA_GATEWAY_WEB_API_KEY", "k")
+def test_web_can_be_skipped_or_requested_per_call():
     settings = from_env()
     seen = []
     skipped = asyncio.run(complete_local(settings, "latest news", tier="small", transport=FakeTransport(),
-                                         web=False, web_client=web_client(seen)))
+                                         web=False, web_client=web_client(seen), web_reader=no_pages))
     assert seen == [] and skipped.web is None and skipped.tier == "small"
     transport = FakeTransport()
     asked = asyncio.run(complete_local(settings, "tell me about Laya", tier="small", transport=transport,
-                                       web=True, web_client=web_client(seen)))
+                                       web=True, web_client=web_client(seen), web_reader=no_pages))
     # A pinned tier is respected; only automatic routing is lifted for web answers.
     assert len(seen) == 1 and asked.tier == "small" and asked.web.reason == "requested"
     assert "Question: tell me about Laya" in transport.calls[0][1]["messages"][0]["content"]
 
 
-def test_web_failure_is_reported_and_the_turn_still_answers(monkeypatch):
+def test_web_failure_is_reported_and_the_turn_still_answers():
     import httpx
-    from laya_gateway.web import WebClient
-    monkeypatch.setenv("LAYA_GATEWAY_WEB_API_KEY", "k")
-    failing = WebClient('k', transport=httpx.MockTransport(lambda r: httpx.Response(429)))
+    from laya_gateway.web import SearxngClient
+
+    def refused(request):
+        raise httpx.ConnectError('refused')
+    failing = SearxngClient('http://127.0.0.1:8888', transport=httpx.MockTransport(refused))
     transport = FakeTransport()
     result = asyncio.run(complete_local(from_env(), "latest news", tier="medium", transport=transport,
                                         web_client=failing))
-    assert result.answer == "local answer" and result.web is None and "rate limit" in result.web_note
+    assert result.answer == "local answer" and result.web is None and "make web-up" in result.web_note
     assert transport.calls[0][1]["messages"] == [{"role": "user", "content": "latest news"}]
 
 
 def test_cli_describes_web_use():
     from laya_gateway.cli import describe_web
     from laya_gateway.web import Source, WebContext
-    search = WebContext("search", "q", "fresh", (Source("t", "https://a", "c"), Source("u", "https://b", "d")))
-    assert describe_web(search, True) == "web: 2 search result(s) (fresh); raised from small to medium for a web answer"
-    fetch = WebContext("fetch", "https://x", "link", (Source("t", "https://x", "c"),))
-    assert describe_web(fetch, False) == "web: fetched https://x (link)"
+    search = WebContext("search", "q", "fresh", (Source("t", "https://a", "c"), Source("u", "https://b", "d")), 1)
+    assert describe_web(search, True) == ("web: 2 search result(s), 1 page(s) read (fresh); "
+                                          "raised from small to medium for a web answer")
+    page = WebContext("page", "https://x", "link", (Source("t", "https://x", "c"),), 1)
+    assert describe_web(page, False) == "web: read https://x (link)"
 
 
 def test_route_line_does_not_repeat_an_identical_fallback_reason():

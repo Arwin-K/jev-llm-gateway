@@ -47,7 +47,7 @@ async def _doctor():
     if settings.router_policy == "success-cascade":
         from .web import status as web_status
         report = {"decision": router_status(settings), "frontier": frontier_status(settings),
-                  "web": web_status(settings), "tiers": {}}
+                  "web": await web_status(settings), "tiers": {}}
         await _local_tiers(settings, report)
         return report
     import torch

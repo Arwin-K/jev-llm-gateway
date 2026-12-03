@@ -33,7 +33,7 @@ def badge(turn) -> str:
 def web_badge(turn) -> str:
     if turn.web is None:
         return ''
-    what = 'page' if turn.web.kind == 'fetch' else f'{len(turn.web.sources)} result(s)'
+    what = 'page' if turn.web.kind == 'page' else f'{len(turn.web.sources)} result(s)'
     return f' · [blue]web: {what}[/blue][dim]' + (' (raised to 7B)' if turn.web_floor else '')
 
 

@@ -14,7 +14,7 @@ def main(argv=None):
     chat.add_argument("--show-route", action="store_true", help="print the routing decision to stderr")
     web = chat.add_mutually_exclusive_group()
     web.add_argument("--web", dest="web", action="store_const", const=True,
-                     help="add web search results (needs LAYA_GATEWAY_WEB_API_KEY)")
+                     help="add web results from the local SearXNG (make web-up)")
     web.add_argument("--no-web", dest="web", action="store_const", const=False, help="never use the web")
     sub.add_parser("ui", help="interactive terminal chat that routes every message (needs the ui extra)")
     route = sub.add_parser("route", help="show where auto routing would send a prompt, without generating")
@@ -95,7 +95,7 @@ def main(argv=None):
     elif args.command == "route":
         from .chat import decide
         from .config import from_env
-        from .web import api_key, wants_web
+        from .web import wants_web
         import asyncio
         import json
         settings = from_env()
@@ -113,7 +113,7 @@ def main(argv=None):
                           "decision_ms": round(decision.duration_ms, 1),
                           "frontier_enabled": settings.frontier_enabled,
                           "web": {"would_use": wants_web(args.prompt, settings.web_mode),
-                                  "mode": settings.web_mode, "api_key_set": bool(api_key())}}, indent=2))
+                                  "mode": settings.web_mode, "searxng_url": settings.web_searxng_url}}, indent=2))
         return 0
     else:
         from .evaluation.commands import execute
@@ -121,7 +121,10 @@ def main(argv=None):
 
 
 def describe_web(context, floored):
-    what = f"fetched {context.query}" if context.kind == "fetch" else f"{len(context.sources)} search result(s)"
+    if context.kind == "page":
+        what = f"read {context.query}"
+    else:
+        what = f"{len(context.sources)} search result(s), {context.pages_read} page(s) read"
     lift = "; raised from small to medium for a web answer" if floored else ""
     return f"web: {what} ({context.reason}){lift}"
 

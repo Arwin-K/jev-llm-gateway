@@ -6,7 +6,7 @@ Each user turn is routed, then streamed from the chosen backend:
   shorter" stay there. `/clear` resets it.
 - `/model small|medium|frontier` pins a tier until `/model auto`.
 - Frontier calls require the user's frontier model to be enabled and reserve the per-process budget.
-- Web results (Ollama's hosted search, the user's key) are added to a turn's prompt only, never to the
+- Web results (the local SearXNG, `make web-up`) are added to a turn's prompt only, never to the
   saved history; an automatically routed web turn goes at least to the 7B. `/web` shows or changes the
   mode, and `/web <question>` asks with web results.
 The router and any Laya runtime are loaded once per session and reused for every turn.
@@ -23,7 +23,7 @@ from ..config import Settings
 from ..routing.admission import request_for
 from ..routing.contracts import Decision, RoutingError, require_eligible
 from ..transport import BackendTransport
-from ..web import MODES as WEB_MODES, WebClient, WebContext, api_key, gather
+from ..web import MODES as WEB_MODES, SearxngClient, WebContext, gather, read_page
 
 ORDER = ('small', 'medium', 'frontier')
 TARGETS = ('0.90', '0.95')
@@ -32,7 +32,7 @@ HELP = """Commands:
   /target 0.90|0.95                   kept-accuracy target for the success router
   /why                                explain the last routing decision
   /stats                              where this session's turns went
-  /web <question>                     answer with web search results (Ollama API key)
+  /web <question>                     answer with web results (local SearXNG: make web-up)
   /web auto|manual|off                when to search: automatically, only on /web, or never
   /clear                              start a new conversation (resets the sticky tier)
   /help                               this list
@@ -95,10 +95,11 @@ def parse_sse_line(line: str) -> str | None:
 class ChatSession:
     def __init__(self, settings: Settings, *, transport: BackendTransport | None = None,
                  router=None, runtime=None, budget: FrontierBudget | None = None,
-                 web_client: WebClient | None = None):
+                 web_client: SearxngClient | None = None, web_reader=None):
         self.settings = settings
         self.web_mode = settings.web_mode
         self._web_client = web_client
+        self._web_reader = web_reader or read_page
         self.transport = transport or BackendTransport(settings.timeout_seconds)
         self._router = router
         self._runtime = runtime
@@ -115,7 +116,7 @@ class ChatSession:
         s = self.settings
         router = s.router_policy + (f' (target {s.router_target})' if s.router_policy == 'success-cascade' else '')
         frontier = s.frontier.model if s.frontier_enabled else 'off'
-        web = self.web_mode if self.web_mode == 'off' or api_key() else f'{self.web_mode} (no key)'
+        web = self.web_mode
         return (f'router: {router} | small: {s.small.model} | medium: {s.medium.model} | '
                 f'frontier: {frontier} | web: {web} | mode: {self.mode}'
                 + (f' | sticky: {self.floor}' if self.floor else ''))
@@ -173,8 +174,8 @@ class ChatSession:
             return self.stats.summary(self.settings.frontier_enabled)
         if name == '/web':
             if not args:
-                key = 'API key set' if api_key() else 'no API key: set LAYA_GATEWAY_WEB_API_KEY in .env.laya'
-                return f'web: {self.web_mode} ({key}); /web auto|manual|off changes it, /web <question> asks with results'
+                return (f'web: {self.web_mode} (SearXNG at {self.settings.web_searxng_url}; `make web-up` starts it); '
+                        '/web auto|manual|off changes it, /web <question> asks with results')
             if len(args) == 1 and args[0].lower() in WEB_MODES:
                 self.web_mode = args[0].lower()
                 return f'web: {self.web_mode}'
@@ -233,7 +234,7 @@ class ChatSession:
         limit = self.settings.max_output_tokens
         self.messages.append({'role': 'user', 'content': text})
         context, note = await gather(self.settings, self.messages, text, limit, mode=self.web_mode,
-                                     force=force_web, client=self._web_client)
+                                     force=force_web, client=self._web_client, reader=self._web_reader)
         if note:
             yield 'note', f'web: {note}'
         outgoing = list(self.messages)
