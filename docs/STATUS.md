@@ -405,3 +405,23 @@ Real local checks with the new default:
 - `make chat` answered "thanks!" through the 7B.
 
 No prompt stays on the 1.5B at this target.
+
+## Optional web access — 2026-12-03 America/Toronto
+
+Qwen can now get current information through Ollama's hosted web search and fetch APIs. The user provides the key. Design, setup and limits are in `docs/ROUTER.md` ("Web access") and `docs/DECISIONS.md`.
+
+What was built:
+- `laya_gateway.web`;
+- web settings in `config/laya.env.example`, with a key placeholder in `.env.laya`;
+- `chat --web/--no-web` and `make chat WEB=1`;
+- a `web` field in `route` and a `web` section in `doctor`;
+- `/web` in the terminal chat, with a route-badge marker and source lists.
+
+`make verify` passed 240 tests (1 skipped).
+
+Real local checks without a key:
+- `doctor` reports web unavailable with `api_key_set: false`.
+- `route` reports `would_use: "fresh"` for "weather in Toronto today".
+- `chat --web` explains the missing key and answers from the model's own knowledge. The 7B said the latest Ollama release was "in early 2023", which shows the gap web access addresses.
+
+No request has reached ollama.com yet. A real search needs the user's key in `.env.laya`.
