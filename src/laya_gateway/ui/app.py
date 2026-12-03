@@ -16,7 +16,7 @@ def badge(turn) -> str:
     text = f'[b {style}]{turn.tier}[/] [dim]{turn.model}'
     d = turn.decision
     if d is None:
-        return text + ' · pinned with /model[/]'
+        return text + ' · pinned with /model' + web_badge(turn) + '[/]'
     if turn.sticky_from:
         text += f' · router chose {turn.sticky_from}, kept {turn.tier} (sticky)'
     elif isinstance(d.raw_value, str) and '>=' in d.raw_value:
@@ -27,7 +27,14 @@ def badge(turn) -> str:
         text += f' · {d.policy}'
     if d.fallback_reason:
         text += ' · [yellow]would escalate (frontier off)[/yellow][dim]'
-    return text + f' · {d.duration_ms:.0f} ms[/]'
+    return text + f' · {d.duration_ms:.0f} ms' + web_badge(turn) + '[/]'
+
+
+def web_badge(turn) -> str:
+    if turn.web is None:
+        return ''
+    what = 'page' if turn.web.kind == 'fetch' else f'{len(turn.web.sources)} result(s)'
+    return f' · [blue]web: {what}[/blue][dim]' + (' (raised to 7B)' if turn.web_floor else '')
 
 
 class RouterChat(App):
@@ -38,6 +45,7 @@ class RouterChat(App):
     .route { margin: 0; }
     .answer { margin: 0 0 0 2; }
     .note { margin: 1 0 0 0; color: $text-muted; }
+    .sources { margin: 0 0 0 2; color: $text-muted; }
     .error { margin: 1 0 0 0; color: $error; }
     #status { height: 1; padding: 0 1; background: $panel; color: $text-muted; }
     Input { margin: 0 1; }
@@ -91,7 +99,11 @@ class RouterChat(App):
         event.input.value = ''
         if not text or self.busy:
             return
-        if text.startswith('/'):
+        force_web = False
+        question = self.session.web_question(text) if text.startswith('/') else None
+        if question is not None:
+            text, force_web = question, True
+        elif text.startswith('/'):
             if text.split()[0].lower() in ('/quit', '/exit'):
                 await self.action_quit()
                 return
@@ -100,13 +112,15 @@ class RouterChat(App):
             return
         self.add(Static(f'you › {text}', classes='user', markup=False))
         self.busy = True
-        self.run_worker(self.answer(text), exclusive=True)
+        self.run_worker(self.answer(text, force_web), exclusive=True)
 
-    async def answer(self, text: str) -> None:
+    async def answer(self, text: str, force_web: bool = False) -> None:
         answer_widget, buffer = None, []
         try:
-            async for kind, value in self.session.send(text):
-                if kind == 'route':
+            async for kind, value in self.session.send(text, force_web=force_web):
+                if kind == 'note':
+                    self.note(value)
+                elif kind == 'route':
                     self.add(Static(badge(value), classes='route'))
                     answer_widget = self.add(Markdown('…', classes='answer'))
                 elif kind == 'text':
@@ -115,8 +129,11 @@ class RouterChat(App):
                     self.query_one('#log', VerticalScroll).scroll_end(animate=False)
                 elif kind == 'error':
                     self.add(Static(value, classes='error', markup=False))
-                elif kind == 'done' and not buffer:
-                    await answer_widget.update('_(empty answer)_')
+                elif kind == 'done':
+                    if not buffer:
+                        await answer_widget.update('_(empty answer)_')
+                    if value.web is not None:
+                        self.add(Static('\n'.join(value.web.citation_lines()), classes='sources', markup=False))
         finally:
             self.busy = False
             self.refresh_status()

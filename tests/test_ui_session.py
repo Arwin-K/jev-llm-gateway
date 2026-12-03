@@ -154,3 +154,95 @@ def test_terminal_app_routes_and_streams_a_turn(tmp_path):
     assert len(answers) == 1
     assert any('1 turn(s)' in n for n in notes)
     assert 'kept local 1/1' in status and 'success-cascade' in status
+
+
+def web_client(handler):
+    from laya_gateway.web import WebClient
+    return WebClient('k', transport=httpx.MockTransport(handler))
+
+
+def results(request):
+    return httpx.Response(200, json={'results': [{'title': 'News', 'url': 'https://n.example', 'content': 'Fresh fact.'}]})
+
+
+def test_web_turn_sends_results_but_history_keeps_the_question(tmp_path, monkeypatch):
+    monkeypatch.setenv('LAYA_GATEWAY_WEB_API_KEY', 'k')
+    session, seen = make_session(tmp_path, (.95, .99))
+    session._web_client = web_client(results)
+    events = asyncio.run(collect(session, 'what is the latest news?'))
+    turn = events[0][1]
+    # The router picked small; a web answer is lifted to the 7B.
+    assert turn.decision.tier == 'small' and turn.tier == 'medium' and turn.web_floor
+    sent = json.loads(seen[0].content)['messages']
+    assert '[1] News\nhttps://n.example\nFresh fact.' in sent[-1]['content']
+    assert session.messages[0] == {'role': 'user', 'content': 'what is the latest news?'}
+    assert 'raised to medium' in session.command('/why') and '1 turn(s) used web results' in session.command('/stats')
+
+
+def test_web_command_modes_and_forced_question(tmp_path, monkeypatch):
+    monkeypatch.setenv('LAYA_GATEWAY_WEB_API_KEY', 'k')
+    session, seen = make_session(tmp_path, (.2, .8))
+    assert session.web_question('/web who won yesterday?') == 'who won yesterday?'
+    assert session.web_question('/web off') is None and session.web_question('/model auto') is None
+    assert session.command('/web manual') == 'web: manual' and 'web: manual' in session.header()
+    calls = []
+
+    def counting(request):
+        calls.append(request)
+        return results(request)
+    session._web_client = web_client(counting)
+    asyncio.run(collect(session, 'latest news'))           # manual: no automatic search
+    assert calls == []
+    asyncio.run(collect_forced(session, 'tell me about Laya'))  # explicit request searches
+    assert len(calls) == 1
+    assert session.command('/web sometimes').startswith('usage')
+
+
+async def collect_forced(session, text):
+    return [event async for event in session.send(text, force_web=True)]
+
+
+def test_web_failure_shows_a_note_and_still_answers(tmp_path, monkeypatch):
+    monkeypatch.setenv('LAYA_GATEWAY_WEB_API_KEY', 'k')
+    session, seen = make_session(tmp_path, (.2, .8))
+    session._web_client = web_client(lambda r: httpx.Response(401))
+    events = asyncio.run(collect(session, 'latest news'))
+    assert events[0][0] == 'note' and 'rejected' in events[0][1]
+    assert [k for k, _ in events[1:]] == ['route', 'text', 'text', 'done'] and events[-1][1].web is None
+
+
+def test_header_shows_missing_key(tmp_path, monkeypatch):
+    monkeypatch.delenv('LAYA_GATEWAY_WEB_API_KEY', raising=False)
+    monkeypatch.delenv('OLLAMA_API_KEY', raising=False)
+    session, _ = make_session(tmp_path)
+    assert 'web: auto (no key)' in session.header()
+    assert 'no API key' in session.command('/web')
+
+
+def test_terminal_app_web_command_shows_badge_and_sources(tmp_path, monkeypatch):
+    from textual.widgets import Input, Static
+    from laya_gateway.ui.app import RouterChat
+    monkeypatch.setenv('LAYA_GATEWAY_WEB_API_KEY', 'k')
+
+    async def run():
+        session, seen = make_session(tmp_path, (.2, .8))
+        session._web_client = web_client(results)
+        app = RouterChat(session)
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            prompt = app.query_one('#prompt', Input)
+            prompt.value = '/web who maintains Laya?'
+            await pilot.press('enter')
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            users = [str(w.render()) for w in app.query('.user').results(Static)]
+            routes = [str(w.render()) for w in app.query('.route').results(Static)]
+            sources = [str(w.render()) for w in app.query('.sources').results(Static)]
+            status = str(app.query_one('#status', Static).render())
+        return users, routes, sources, status, seen
+    users, routes, sources, status, seen = asyncio.run(run())
+    assert users == ['you › who maintains Laya?']
+    assert 'web: 1 result(s)' in routes[0]
+    assert sources == ['[1] News — https://n.example']
+    assert 'web: auto' in status
+    assert 'Question: who maintains Laya?' in json.loads(seen[0].content)['messages'][-1]['content']

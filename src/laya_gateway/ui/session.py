@@ -6,6 +6,9 @@ Each user turn is routed, then streamed from the chosen backend:
   shorter" stay there. `/clear` resets it.
 - `/model small|medium|frontier` pins a tier until `/model auto`.
 - Frontier calls require the user's frontier model to be enabled and reserve the per-process budget.
+- Web results (Ollama's hosted search, the user's key) are added to a turn's prompt only, never to the
+  saved history; an automatically routed web turn goes at least to the 7B. `/web` shows or changes the
+  mode, and `/web <question>` asks with web results.
 The router and any Laya runtime are loaded once per session and reused for every turn.
 """
 from __future__ import annotations
@@ -20,6 +23,7 @@ from ..config import Settings
 from ..routing.admission import request_for
 from ..routing.contracts import Decision, RoutingError, require_eligible
 from ..transport import BackendTransport
+from ..web import MODES as WEB_MODES, WebClient, WebContext, api_key, gather
 
 ORDER = ('small', 'medium', 'frontier')
 TARGETS = ('0.90', '0.95')
@@ -28,6 +32,8 @@ HELP = """Commands:
   /target 0.90|0.95                   kept-accuracy target for the success router
   /why                                explain the last routing decision
   /stats                              where this session's turns went
+  /web <question>                     answer with web search results (Ollama API key)
+  /web auto|manual|off                when to search: automatically, only on /web, or never
   /clear                              start a new conversation (resets the sticky tier)
   /help                               this list
   /quit                               leave"""
@@ -41,6 +47,8 @@ class Turn:
     sticky_from: str | None
     decision_ms: float | None
     generation_s: float = 0.0
+    web: WebContext | None = None
+    web_floor: bool = False
 
 
 @dataclass
@@ -59,6 +67,9 @@ class Stats:
                  f'kept off the frontier: {local}/{n} ({100 * local / n:.0f}%)']
         if would:
             lines.append(f'{would} turn(s) would have escalated but no frontier model is enabled')
+        web = sum(1 for x in self.turns if x.web is not None)
+        if web:
+            lines.append(f'{web} turn(s) used web results')
         if routed:
             lines.append(f'routing decision: median {sorted(routed)[len(routed) // 2]:.0f} ms')
         if not frontier_enabled:
@@ -83,8 +94,11 @@ def parse_sse_line(line: str) -> str | None:
 
 class ChatSession:
     def __init__(self, settings: Settings, *, transport: BackendTransport | None = None,
-                 router=None, runtime=None, budget: FrontierBudget | None = None):
+                 router=None, runtime=None, budget: FrontierBudget | None = None,
+                 web_client: WebClient | None = None):
         self.settings = settings
+        self.web_mode = settings.web_mode
+        self._web_client = web_client
         self.transport = transport or BackendTransport(settings.timeout_seconds)
         self._router = router
         self._runtime = runtime
@@ -101,8 +115,18 @@ class ChatSession:
         s = self.settings
         router = s.router_policy + (f' (target {s.router_target})' if s.router_policy == 'success-cascade' else '')
         frontier = s.frontier.model if s.frontier_enabled else 'off'
+        web = self.web_mode if self.web_mode == 'off' or api_key() else f'{self.web_mode} (no key)'
         return (f'router: {router} | small: {s.small.model} | medium: {s.medium.model} | '
-                f'frontier: {frontier} | mode: {self.mode}' + (f' | sticky: {self.floor}' if self.floor else ''))
+                f'frontier: {frontier} | web: {web} | mode: {self.mode}'
+                + (f' | sticky: {self.floor}' if self.floor else ''))
+
+    @staticmethod
+    def web_question(text: str) -> str | None:
+        """The question in `/web <question>`, or None for other commands and `/web <mode>`."""
+        parts = text.strip().split(maxsplit=1)
+        if parts[0].lower() != '/web' or len(parts) == 1 or parts[1].strip().lower() in WEB_MODES:
+            return None
+        return parts[1].strip()
 
     def router(self):
         if self.settings.router_policy == 'success-cascade' and self._router is None:
@@ -147,6 +171,14 @@ class ChatSession:
             return self.explain(self.last)
         if name == '/stats':
             return self.stats.summary(self.settings.frontier_enabled)
+        if name == '/web':
+            if not args:
+                key = 'API key set' if api_key() else 'no API key: set LAYA_GATEWAY_WEB_API_KEY in .env.laya'
+                return f'web: {self.web_mode} ({key}); /web auto|manual|off changes it, /web <question> asks with results'
+            if len(args) == 1 and args[0].lower() in WEB_MODES:
+                self.web_mode = args[0].lower()
+                return f'web: {self.web_mode}'
+            return 'usage: /web auto|manual|off, or /web <question>'
         if name == '/clear':
             self.messages, self.floor = [], None
             return 'new conversation'
@@ -165,6 +197,10 @@ class ChatSession:
         if turn.sticky_from:
             lines.append(f'router chose {turn.sticky_from}; kept on {turn.tier} because this conversation '
                          'already escalated (sticky tier; /clear resets)')
+        if turn.web_floor:
+            lines.append('router chose small; raised to medium because the turn answers from web results')
+        if turn.web is not None:
+            lines.append(f'web: {turn.web.kind} ({turn.web.reason}), {len(turn.web.sources)} source(s)')
         if d.fallback_reason:
             lines.append('note: would escalate to a frontier model if one were enabled')
         return '\n'.join(lines)
@@ -191,24 +227,36 @@ class ChatSession:
             tier, sticky_from = self.floor, decision.tier
         return tier, decision, sticky_from
 
-    async def send(self, text: str):
-        """Async generator of UI events: ('route', Turn), ('text', chunk), ('done', Turn), ('error', message)."""
+    async def send(self, text: str, *, force_web: bool = False):
+        """Async generator of UI events: ('note', message), ('route', Turn), ('text', chunk), ('done', Turn),
+        ('error', message)."""
         limit = self.settings.max_output_tokens
         self.messages.append({'role': 'user', 'content': text})
+        context, note = await gather(self.settings, self.messages, text, limit, mode=self.web_mode,
+                                     force=force_web, client=self._web_client)
+        if note:
+            yield 'note', f'web: {note}'
+        outgoing = list(self.messages)
+        if context is not None:
+            outgoing[-1] = {'role': 'user', 'content': context.augment(text)}
         try:
             tier, decision, sticky_from = await self._route(limit)
+            web_floor = context is not None and self.mode == 'auto' and tier == 'small'
+            if web_floor:
+                tier = 'medium'
             if tier == 'frontier':
                 if not self.settings.frontier_enabled:
                     raise RoutingError('frontier is not enabled')
-                await self.budget.reserve(self.messages, limit)
+                await self.budget.reserve(outgoing, limit)
         except (RoutingError, BudgetExceeded, ValueError) as exc:
             self.messages.pop()
             yield 'error', str(exc)
             return
         backend = self.settings.backend(tier)
-        turn = Turn(tier, backend.model, decision, sticky_from, decision.duration_ms if decision else None)
+        turn = Turn(tier, backend.model, decision, sticky_from, decision.duration_ms if decision else None,
+                    web=context, web_floor=web_floor)
         yield 'route', turn
-        payload = {'model': backend.model, 'messages': list(self.messages), 'max_tokens': limit, 'stream': True}
+        payload = {'model': backend.model, 'messages': outgoing, 'max_tokens': limit, 'stream': True}
         started, parts = time.perf_counter(), []
         try:
             async with self.transport.stream(backend, payload) as response:
@@ -234,4 +282,6 @@ class ChatSession:
     async def close(self):
         if self._runtime is not None and self._owns_runtime:
             self._runtime.close()
+        if self._web_client is not None:
+            await self._web_client.close()
         await self.transport.close()
