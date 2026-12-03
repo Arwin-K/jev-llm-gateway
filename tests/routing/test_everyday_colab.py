@@ -54,13 +54,14 @@ def test_answer_gaps_lists_missing_prompts_and_rejects_other_models():
         colab.answer_gaps(manifest, rows)
 
 
-def test_unpack_writes_new_files_skips_identical_and_never_overwrites(tmp_path):
+def test_unpack_writes_new_files_skips_identical_and_never_overwrites(tmp_path, capsys):
     root = tmp_path / 'repo'
     (root / 'runs').mkdir(parents=True)
     (root / 'runs' / 'same.jsonl').write_bytes(b'same\n')
     out = results_zip(tmp_path, {'runs/same.jsonl': b'same\n', 'runs/model/config.json': b'{}'})
     colab.main(['unpack', str(out), '--root', str(root)])
     assert (root / 'runs/model/config.json').read_bytes() == b'{}'
+    assert '"source_revision": "abc"' in capsys.readouterr().out
 
     (root / 'runs' / 'same.jsonl').write_bytes(b'different\n')
     (root / 'runs/model/config.json').unlink()

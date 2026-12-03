@@ -168,7 +168,7 @@ def unpack(args):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         written.append(name)
-    print(json.dumps({'source_revision': index.get('git_revision'), 'written': len(written),
+    print(json.dumps({'source_revision': index.get('source_revision') or index.get('git_revision'), 'written': len(written),
                       'identical_skipped': len(skipped)}, indent=1))
 
 
