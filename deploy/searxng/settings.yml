@@ -17,3 +17,10 @@ search:
 outgoing:
   request_timeout: 3.0
   max_request_timeout: 6.0
+# This image answers general searches with DuckDuckGo only by default. Brave and Bing are queried in
+# parallel too, so one engine throttling does not leave the CLI without results.
+engines:
+  - name: brave
+    disabled: false
+  - name: bing
+    disabled: false
