@@ -1,0 +1,25 @@
+{
+ "run_id": "everyday-colab-20261130",
+ "source_revision": "5f903a628b72e44cd88505d638030e5fc774889c",
+ "bundle_sha256": "f1d9be3a6090a5aa036ba7ba7499afc58c535dce910d602fbad9dc362ce29ee9",
+ "host": "colab-tesla-t4",
+ "gpu": "Tesla T4",
+ "gpu_memory_mib": 15360,
+ "gpu_driver": "580.82.07",
+ "python": "3.13.16",
+ "torch": "2.14.1+cu130",
+ "cuda": "13.0",
+ "transformers": "5.23.0",
+ "ollama_version": "0.40.16",
+ "judge_model": "phi4:14b",
+ "judge_digest": "ac896e5b8b34a1f4efa7b14d7520725140d5512484457fab45d2a4ea14c69dba",
+ "judge_workers": 2,
+ "ollama_num_parallel": 2,
+ "answers_generated_on": "Mac (bundle)",
+ "timings_s": {
+  "pilot_judge_s": 340.9,
+  "judge_s": 6994.9,
+  "train_s": 1997.1
+ },
+ "finished_utc": "2026-12-03T02:17:58Z"
+}

@@ -1,0 +1,157 @@
+{
+  "run_id": "distilbert-success-sweep-everyday-20261130",
+  "base_model": "distilbert/distilbert-base-uncased",
+  "base_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.23.0"
+  },
+  "device": "cuda",
+  "max_length": 256,
+  "batch_size": 16,
+  "seed": 17,
+  "train_rows": 2347,
+  "validation_prompts": 678,
+  "folds": 5,
+  "train_rows_by_task": {
+    "math": 660,
+    "code": 238,
+    "choice": 600,
+    "everyday": 849
+  },
+  "validation_prompts_by_task": {
+    "math": 220,
+    "code": 80,
+    "choice": 200,
+    "everyday": 178
+  },
+  "fold_rule": "sha256(group_id) mod folds (same as the vega sweep)",
+  "selection_rule": "min mean out-of-fold AURC over tiers; ties: fewer epochs, lower lr",
+  "grid": [
+    {
+      "lr": 2e-05,
+      "epochs": 2,
+      "mean_oof_aurc": 0.1787646977576985,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2511542510505814,
+          "oof_log_loss": 0.6136764725957503
+        },
+        "medium": {
+          "oof_aurc": 0.10637514446481554,
+          "oof_log_loss": 0.46128155935587783
+        }
+      }
+    },
+    {
+      "lr": 2e-05,
+      "epochs": 3,
+      "mean_oof_aurc": 0.17382400168360979,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2475614961695938,
+          "oof_log_loss": 0.6131577508935171
+        },
+        "medium": {
+          "oof_aurc": 0.10008650719762578,
+          "oof_log_loss": 0.4600310572765444
+        }
+      }
+    },
+    {
+      "lr": 2e-05,
+      "epochs": 4,
+      "mean_oof_aurc": 0.17433845521867666,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2460259075598537,
+          "oof_log_loss": 0.614001578335288
+        },
+        "medium": {
+          "oof_aurc": 0.10265100287749962,
+          "oof_log_loss": 0.4639115204895184
+        }
+      }
+    },
+    {
+      "lr": 5e-05,
+      "epochs": 2,
+      "mean_oof_aurc": 0.17473797822161008,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.24919500922050744,
+          "oof_log_loss": 0.6096913537144611
+        },
+        "medium": {
+          "oof_aurc": 0.10028094722271273,
+          "oof_log_loss": 0.45694597641835877
+        }
+      }
+    },
+    {
+      "lr": 5e-05,
+      "epochs": 3,
+      "mean_oof_aurc": 0.1803169429673661,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2524994165376606,
+          "oof_log_loss": 0.6275355605528867
+        },
+        "medium": {
+          "oof_aurc": 0.10813446939707164,
+          "oof_log_loss": 0.4855387477898616
+        }
+      }
+    },
+    {
+      "lr": 5e-05,
+      "epochs": 4,
+      "mean_oof_aurc": 0.18323513745687287,
+      "per_tier": {
+        "small": {
+          "oof_aurc": 0.2561442490599502,
+          "oof_log_loss": 0.647129628044025
+        },
+        "medium": {
+          "oof_aurc": 0.11032602585379553,
+          "oof_log_loss": 0.5077687260156695
+        }
+      }
+    }
+  ],
+  "selected": {
+    "lr": 2e-05,
+    "epochs": 3,
+    "temperatures": {
+      "small": 1.2523227161918644,
+      "medium": 1.1331484530668263
+    }
+  },
+  "timings_s": {
+    "cv_and_selection": 1808.9448664399997,
+    "final_fit_and_validation": 161.79683255899909
+  },
+  "serving_latency_ms_batch1": {
+    "n": 50,
+    "median": 9.441739000976668,
+    "p95": 10.324275001039496
+  },
+  "outputs": {
+    "validation": "runs/distilbert-success-validation-everyday-20261130.jsonl",
+    "model_dir": "runs/distilbert-success-model-everyday-20261130"
+  },
+  "input_sha256": {
+    "runs/day2-manifest.jsonl": "d92b9f0a077da3e04487d2a6bdf43bb443b20eea5c7a06e3f93ee2c849a57474",
+    "runs/everyday-manifest-20261130.jsonl": "75f746ba391188a36db24f408a29605cc67fcd4523432df7c490ea69d7c3ef97",
+    "runs/day2-run-9c5c3a051c9640b98305c10ca00fa475.jsonl": "99768f4fd1eb1eba6d03e244d8d0d9a8d698df54fd8658ccecc805e2cbd74c23",
+    "runs/day2-run-c20ce8a09e874424ad8fb67132d5ce48.jsonl": "946c8756f77f103fd0c541a26210dbe57d0e382e6dd746ec20e59996342822c9",
+    "runs/day2-run-263a6f59ec7d493cbdf0dd205cbaaf21.jsonl": "db82b00271790dd5a893cad93b664a375fa6571e1074f42ef44ac7957c206ddc",
+    "runs/day2-run-9593d68d79c5455b980a2cf83fbe818b.jsonl": "bed5da951b9930222dfd2d6ae17e58aa95a2d93c56e5e217ac00b533dc9f8d75",
+    "runs/everyday-labels-20261130.jsonl": "7e45c0596ac991e5b11596a5f1faaaf72a5475beed3de826799070a46c8a5282"
+  },
+  "limits": [
+    "Selection and temperatures use train only; validation is scored once.",
+    "Inputs are prompt text only; no task metadata.",
+    "Prompts are truncated to 256 DistilBERT tokens."
+  ]
+}

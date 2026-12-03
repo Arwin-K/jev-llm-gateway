@@ -1,0 +1,15 @@
+{
+ "run_id": "everyday-colab-judge-agreement-20261130",
+ "compared": 60,
+ "mac_pilot_grades": 60,
+ "pass_fail_agree": 57,
+ "exact_score_agree": 56,
+ "mac_pass": 38,
+ "colab_pass": 37,
+ "gate": 54,
+ "host": "colab-tesla-t4",
+ "workers": 2,
+ "judge": "phi4:14b",
+ "judge_digest": "ac896e5b8b34a1f4efa7b14d7520725140d5512484457fab45d2a4ea14c69dba",
+ "passed_gate": true
+}

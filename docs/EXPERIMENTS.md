@@ -348,3 +348,74 @@ Run ID `laya-vega-learning-curve-20261130` (`scripts/laya_vega_learning_curve.py
 | 1,498 | 0.079 | 0.726 | 0.200 | 0.207 |
 
 For reference, a perfect medium router keeps 84.6% local at 95% (oracle AURC about 0.02), and random ordering gives AURC 0.196. The curve still improves slowly at 90% (about +1 point per extra 375 rows at the top end). Coverage at 95% shows no upward trend from 374 rows on and sits far below the 84.6% ceiling. Evidence: `evidence/day13/laya-vega-learning-curve-20261130.json`.
+
+## Everyday labels graded on Colab and router retrained — 2026-12-02/03 America/Toronto
+
+Run ID `everyday-colab-20261130`.
+- **Answers:** made on the Mac (bundle SHA-256 `f1d9be3a…`, source `5f903a6`).
+- **Grading:** in `notebooks/everyday_colab.ipynb` on a Colab Tesla T4 (15 GiB, driver 580.82.07, CUDA 13.0), Python 3.13.16, Ollama 0.40.16 with loopback only. The judge was `phi4:14b`, digest `ac896e5b…`, identical to the Mac's. Two requests ran at a time.
+- **Training:** torch 2.14.1+cu130, Transformers 5.23.0.
+
+**Agreement gate (pre-registered, at least 54 of 60).** Colab re-graded the 60 Mac pilot answers:
+
+| Measure | Result |
+|---|---|
+| Pass/fail agreement | 57/60 (gate passed) |
+| Exact-score agreement | 56/60 |
+| Passed by the Mac judge | 38 |
+| Passed by the Colab judge | 37 |
+
+**Grading.** All 2,411 answers were graded with no errors (1,205 small, 1,206 medium; see `docs/DECISIONS.md` for the one unanswered prompt). It took 341 s for the pilot plus 6,995 s for the rest, about 3.0 s per grade, against 8.0 s sequential on the M3 Pro.
+
+**Labels (pass = score ≥ 4):**
+
+| Split | Prompts | Small correct | Medium correct |
+|---|---|---|---|
+| Train | 849 | 508 (59.8%) | 601 (70.8%) |
+| Validation | 177 | 97 (54.8%) | 133 (75.1%) |
+
+The 179 test-split prompts (358 rows) are in a separate file that nothing has read.
+
+**Retraining.** The rule was unchanged; training took 1,997 s on the T4 (1,809 s cross-validation, 162 s final fit).
+- Data: 2,347 train rows, of which 1,498 are benchmark (math 660, choice 600, code 238) and 849 everyday.
+- Selection: lr 2e-5 and 3 epochs again. Mean out-of-fold AURC was 0.1738 (small 0.248, medium 0.100). The grid range was 0.1738–0.1832.
+- Temperatures: small 1.252, medium 1.133.
+- Serving latency on CUDA: 9.4 ms median.
+
+**Export.** `make export-everyday-router` recomputed thresholds from the combined train out-of-fold predictions:
+- **Target 0.90:** small ≥ 0.822, which keeps 0.9% of train on small; medium ≥ 0.773, which keeps 56.4%.
+- **Target 0.95:** small ≥ 0.834, medium ≥ 0.913.
+
+Evidence:
+- `evidence/everyday-colab-environment-20261130.json`
+- `evidence/everyday-colab-judge-agreement-20261130.json`
+- `evidence/everyday-colab-timings-20261130.json`
+- `evidence/distilbert-success-sweep-everyday-20261130.json`
+- Results zip SHA-256 `213ba71ed9b9936f81dcefe56537493fe90fd89bfd126e373a7d3b578e353e81`; the private runs files are in `runs/`.
+
+## Everyday router vs current router on validation (pre-registered adoption rule) — 2026-12-03 America/Toronto
+
+`make everyday-router-eval`, run once on the Mac in the CLI environment (MPS). The comparison covers 499 benchmark and 177 everyday validation prompts, each routed with the CLI's own cascade, with frontier treated as enabled.
+
+| Validation | Current router | Everyday router |
+|---|---|---|
+| Benchmark mean AURC (small / medium) | 0.1542 (0.233 / 0.076) | **0.1488** (0.220 / 0.078) |
+| Benchmark at 0.90: kept on 7B, kept accuracy | 72%, 0.914 | 62%, 0.935 |
+| Everyday mean AURC (small / medium) | 0.4038 (0.516 / 0.292) | **0.2196** (0.289 / 0.150) |
+| Everyday at 0.90: kept on 7B, kept accuracy (random with the same shares) | 80%, 0.711 (0.751) | 38%, 0.882 (0.751) |
+| Kept on small at 0.90 (both domains) | 0% | **0%** |
+
+By source, everyday mean AURC moved from current to everyday router as follows:
+- casual: 0.180 → 0.059
+- Dolly: 0.427 → 0.266
+- oasst1: 0.421 → 0.324
+
+Probe prompts: "thanks!" no longer escalates. "hello" moved from P(small) 0.60 to 0.81, still under the 0.822 small threshold. Hard prompts (quantum entanglement, interval merging, twin primes) now escalate.
+
+**Adoption rule outcome: not adopted.**
+- **Condition 1, everyday validation:** mean AURC is lower (0.220 vs 0.404), but the 0.90 target keeps no prompt on the small model. This condition fails.
+- **Condition 2, benchmark validation:** mean AURC is 0.005 better, within the 0.010 allowance. This condition passes.
+
+The CLI default stays `success-router-20261130`.
+
+On everyday prompts the current router's 0.90 target delivers 71% kept accuracy, below its target and below a same-share random router. The everyday router delivers 88%, close to the target. Evidence: `evidence/everyday-router-eval-20261130.json`.

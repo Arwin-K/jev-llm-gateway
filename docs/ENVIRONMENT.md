@@ -171,3 +171,12 @@ The notebook remains gated on real, comparable three-tier labels. The latest aud
 - **Training packages:** Colab's preinstalled PyTorch and Transformers are used as-is. Their versions are recorded rather than pinned.
 
 The run writes its actual GPU, driver, CUDA, Python, package versions and timings to `evidence/everyday-colab-environment-<run>.json`. As of this entry the notebook has not been run; no Colab GPU has been allocated, and Mac and Colab results are not yet mixed anywhere.
+
+### Colab run — 2026-12-02/03
+
+The everyday Colab profile ran once on the following stack:
+- Tesla T4, 15,360 MiB, driver 580.82.07, CUDA 13.0
+- Python 3.13.16, torch 2.14.1+cu130, Transformers 5.23.0
+- Ollama 0.40.16 with `OLLAMA_NUM_PARALLEL=2`
+
+The judge digest matched the Mac's. Grading took 1.9 h and training 33 min. The model was trained under Transformers 5.23.0 and loaded on the Mac for export and evaluation under the CLI environment's Transformers. Record: `evidence/everyday-colab-environment-20261130.json`.
