@@ -1,0 +1,687 @@
+{
+  "manifests": [
+    "runs/day2-manifest.jsonl",
+    "runs/everyday-manifest-20261130.jsonl"
+  ],
+  "probes": {
+    "Explain quantum entanglement to a physics graduate, with the relevant equations.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.7550348334932641,
+          "small": 0.5894860929770737
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.5170001536275327,
+          "small": 0.4225647473477221
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "Prove that there are infinitely many primes of the form 4k+3.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.6696095642738027,
+          "small": 0.5140197656653
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.6358360857409008,
+          "small": 0.49087311088827806
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "Prove the twin prime conjecture.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.6916920993204752,
+          "small": 0.534073164493445
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.6901673824940425,
+          "small": 0.5369019357316642
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "Suggest three names for a coffee shop.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.79353749078665,
+          "small": 0.6121024824299882
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.7793304375034128,
+          "small": 0.5877539175863651
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "Summarize the plot of Romeo and Juliet in two sentences.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.7864088795657539,
+          "small": 0.6264541785424197
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.710931615578322,
+          "small": 0.5487552845099906
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "Translate 'see you tomorrow' into French.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.8002129665702623,
+          "small": 0.643185802423294
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.8917970920853011,
+          "small": 0.7531915292803849
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "What is the capital of France?": {
+      "current": {
+        "probabilities": {
+          "medium": 0.7050229265769419,
+          "small": 0.5888617120288551
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.8872084416485455,
+          "small": 0.770501141303495
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": true
+    },
+    "Write a Python function that merges overlapping intervals, with tests.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.6744740345083597,
+          "small": 0.5177633552963922
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.5858466082359796,
+          "small": 0.4778694844687679
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "Write a haiku about rain.": {
+      "current": {
+        "probabilities": {
+          "medium": 0.8010896361937074,
+          "small": 0.6421565542226871
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.6589217959268256,
+          "small": 0.5444767368434037
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "hello": {
+      "current": {
+        "probabilities": {
+          "medium": 0.7317162596886211,
+          "small": 0.5965428597512554
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.8855936143459134,
+          "small": 0.8058938259824031
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": true
+    },
+    "hey, how are you?": {
+      "current": {
+        "probabilities": {
+          "medium": 0.7135821166271107,
+          "small": 0.5947838614354278
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.8887412091908599,
+          "small": 0.8044906553885772
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    },
+    "thanks!": {
+      "current": {
+        "probabilities": {
+          "medium": 0.6315985277062667,
+          "small": 0.5470386960276622
+        },
+        "route": {
+          "0.90": "frontier",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.8986248474314421,
+          "small": 0.8099489663081716
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": true
+    },
+    "what is 12 + 30?": {
+      "current": {
+        "probabilities": {
+          "medium": 0.7337299155903938,
+          "small": 0.5769945110873137
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "everyday": {
+        "probabilities": {
+          "medium": 0.9013344092708203,
+          "small": 0.8037085905189649
+        },
+        "route": {
+          "0.90": "medium",
+          "0.95": "frontier"
+        }
+      },
+      "in_training_set": false
+    }
+  },
+  "routers": {
+    "current": {
+      "artifact": "runs/success-router-20261130",
+      "domains": {
+        "benchmark": {
+          "aurc": {
+            "medium": 0.0757988472613368,
+            "small": 0.23251718320229825
+          },
+          "base_accuracy": {
+            "medium": 0.8056112224448898,
+            "small": 0.6492985971943888
+          },
+          "mean_aurc": 0.15415801523181752,
+          "prompts": 499,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.9141274238227147,
+              "random_same_shares_kept_accuracy": 0.8056112224448897,
+              "share": {
+                "frontier": 0.27655310621242485,
+                "medium": 0.7234468937875751,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": 0.9444444444444444,
+              "random_same_shares_kept_accuracy": 0.8056112224448898,
+              "share": {
+                "frontier": 0.5671342685370742,
+                "medium": 0.43286573146292584,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday": {
+          "aurc": {
+            "medium": 0.2919176932961847,
+            "small": 0.515654494055573
+          },
+          "base_accuracy": {
+            "medium": 0.751412429378531,
+            "small": 0.5480225988700564
+          },
+          "mean_aurc": 0.4037860936758788,
+          "prompts": 177,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.7112676056338029,
+              "random_same_shares_kept_accuracy": 0.751412429378531,
+              "share": {
+                "frontier": 0.1977401129943503,
+                "medium": 0.8022598870056498,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday/casual": {
+          "aurc": {
+            "medium": 0.21808781557555854,
+            "small": 0.14108090998415562
+          },
+          "base_accuracy": {
+            "medium": 0.8461538461538461,
+            "small": 0.8076923076923077
+          },
+          "mean_aurc": 0.17958436277985707,
+          "prompts": 26,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.7894736842105263,
+              "random_same_shares_kept_accuracy": 0.8461538461538461,
+              "share": {
+                "frontier": 0.2692307692307692,
+                "medium": 0.7307692307692307,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday/dolly": {
+          "aurc": {
+            "medium": 0.3304823977342419,
+            "small": 0.5230331197280149
+          },
+          "base_accuracy": {
+            "medium": 0.7692307692307693,
+            "small": 0.5494505494505495
+          },
+          "mean_aurc": 0.4267577587311284,
+          "prompts": 91,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.7121212121212122,
+              "random_same_shares_kept_accuracy": 0.7692307692307693,
+              "share": {
+                "frontier": 0.27472527472527475,
+                "medium": 0.7252747252747253,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday/oasst1": {
+          "aurc": {
+            "medium": 0.22040629245028376,
+            "small": 0.6210858451141602
+          },
+          "base_accuracy": {
+            "medium": 0.6833333333333333,
+            "small": 0.43333333333333335
+          },
+          "mean_aurc": 0.420746068782222,
+          "prompts": 60,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.6842105263157895,
+              "random_same_shares_kept_accuracy": 0.6833333333333333,
+              "share": {
+                "frontier": 0.05,
+                "medium": 0.95,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        }
+      },
+      "run_id": "distilbert-success-sweep-20261130",
+      "thresholds": {
+        "0.90": {
+          "medium": 0.6705803455285885,
+          "small": 0.8285537281920528
+        },
+        "0.95": {
+          "medium": 0.9158518858780303,
+          "small": 0.8285537281920528
+        }
+      }
+    },
+    "everyday": {
+      "artifact": "runs/success-router-everyday-20261130",
+      "domains": {
+        "benchmark": {
+          "aurc": {
+            "medium": 0.07776285090914462,
+            "small": 0.2197961153741186
+          },
+          "base_accuracy": {
+            "medium": 0.8056112224448898,
+            "small": 0.6492985971943888
+          },
+          "mean_aurc": 0.1487794831416316,
+          "prompts": 499,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.9354838709677419,
+              "random_same_shares_kept_accuracy": 0.8056112224448898,
+              "share": {
+                "frontier": 0.3787575150300601,
+                "medium": 0.6212424849699398,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": 0.9424778761061947,
+              "random_same_shares_kept_accuracy": 0.8056112224448898,
+              "share": {
+                "frontier": 0.5470941883767535,
+                "medium": 0.4529058116232465,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday": {
+          "aurc": {
+            "medium": 0.15020203573346388,
+            "small": 0.2890403791394241
+          },
+          "base_accuracy": {
+            "medium": 0.751412429378531,
+            "small": 0.5480225988700564
+          },
+          "mean_aurc": 0.21962120743644398,
+          "prompts": 177,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.8823529411764706,
+              "random_same_shares_kept_accuracy": 0.751412429378531,
+              "share": {
+                "frontier": 0.615819209039548,
+                "medium": 0.384180790960452,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday/casual": {
+          "aurc": {
+            "medium": 0.05023003866029378,
+            "small": 0.06789213244495039
+          },
+          "base_accuracy": {
+            "medium": 0.8461538461538461,
+            "small": 0.8076923076923077
+          },
+          "mean_aurc": 0.059061085552622086,
+          "prompts": 26,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.9545454545454546,
+              "random_same_shares_kept_accuracy": 0.8461538461538463,
+              "share": {
+                "frontier": 0.15384615384615385,
+                "medium": 0.8461538461538461,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday/dolly": {
+          "aurc": {
+            "medium": 0.17758038016665365,
+            "small": 0.3547848531075777
+          },
+          "base_accuracy": {
+            "medium": 0.7692307692307693,
+            "small": 0.5494505494505495
+          },
+          "mean_aurc": 0.2661826166371157,
+          "prompts": 91,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.8709677419354839,
+              "random_same_shares_kept_accuracy": 0.7692307692307693,
+              "share": {
+                "frontier": 0.6593406593406593,
+                "medium": 0.34065934065934067,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        },
+        "everyday/oasst1": {
+          "aurc": {
+            "medium": 0.21856119720551187,
+            "small": 0.4289957348615877
+          },
+          "base_accuracy": {
+            "medium": 0.6833333333333333,
+            "small": 0.43333333333333335
+          },
+          "mean_aurc": 0.32377846603354976,
+          "prompts": 60,
+          "targets": {
+            "0.90": {
+              "kept_accuracy": 0.8,
+              "random_same_shares_kept_accuracy": 0.6833333333333333,
+              "share": {
+                "frontier": 0.75,
+                "medium": 0.25,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            },
+            "0.95": {
+              "kept_accuracy": null,
+              "random_same_shares_kept_accuracy": null,
+              "share": {
+                "frontier": 1.0,
+                "medium": 0.0,
+                "small": 0.0
+              },
+              "small_kept_accuracy": null
+            }
+          }
+        }
+      },
+      "run_id": "distilbert-success-sweep-everyday-20261130",
+      "thresholds": {
+        "0.90": {
+          "medium": 0.7726054721082817,
+          "small": 0.821699434572453
+        },
+        "0.95": {
+          "medium": 0.912949057176821,
+          "small": 0.8341135843640197
+        }
+      }
+    }
+  },
+  "validation_results": [
+    "runs/day2-run-ddd52bb7b6c74b15b68a1df581e8ba1b.jsonl",
+    "runs/day2-run-1024c23932c74897a9c95604c7f88836.jsonl",
+    "runs/day2-run-66afe463970d4f04900c50c204c1510f.jsonl",
+    "runs/everyday-labels-20261130.jsonl"
+  ]
+}

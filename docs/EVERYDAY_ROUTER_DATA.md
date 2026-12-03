@@ -71,4 +71,6 @@ To cover more of the traffic you actually see, add groups to `data/everyday_casu
 
 ## Results
 
-See `docs/EXPERIMENTS.md` (everyday router, 2026-11-30).
+The first labelled run (`everyday-colab-20261130`) graded all 2,411 answers on a Colab T4. Colab and Mac judges agreed on pass/fail for 57 of 60 pilot answers.
+
+The retrained router ranks everyday prompts much better: mean AURC 0.220, against 0.404 for the benchmark-only router. It is not worse on benchmarks. It still keeps no prompt on the small model at the 0.90 target, so under the pre-registered rule it did not replace the CLI default. Full results: `docs/EXPERIMENTS.md` (2026-12-02/03).

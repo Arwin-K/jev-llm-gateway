@@ -380,3 +380,17 @@ The 7B run (1,176 prompts) took 11:58–13:58. One prompt, `everyday:dolly:6696`
 `make everyday-colab-bundle` wrote `runs/everyday-colab-bundle-20261130.zip` (2.0 MB, git-ignored; SHA-256 `f1d9be3a6090a5aa036ba7ba7499afc58c535dce910d602fbad9dc362ce29ee9`). It was built from source revision `5f903a6` and records Ollama 0.40.16 with the three model digests.
 
 Next step: run `notebooks/everyday_colab.ipynb` on a Colab GPU. It has not been run yet, and no grades, labels or retrained router exist.
+
+## Everyday router: Colab grading, retraining and pre-registered evaluation — 2026-12-03 America/Toronto
+
+The notebook ran on a Colab T4:
+- **Agreement gate:** passed, with 57 of 60 pass/fail outcomes agreeing (54 required).
+- **Grading:** all 2,411 answers graded in 1.9 h.
+- **Labels:** 849 train and 177 validation prompts, with test labels kept separate.
+- **Retraining:** 33 min.
+
+The results zip was imported by hash, and `make export-everyday-router` and `make everyday-router-eval` both ran on the Mac.
+
+The everyday router ranks everyday prompts far better than the current router: mean AURC 0.220 vs 0.404. On benchmark validation it is slightly better: 0.149 vs 0.154. Under the pre-registered rule it is **not adopted**, because at the 0.90 target it still keeps no prompt on the small model. The CLI default is unchanged.
+
+Details: `docs/EXPERIMENTS.md`, 2026-12-03. The held-out test, including the everyday test labels, remains unread. Any follow-up to get prompts kept on the small model is a new experiment and needs its own pre-registration.
