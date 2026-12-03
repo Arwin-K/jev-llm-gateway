@@ -65,17 +65,20 @@ Settings in `.env.laya`:
 
 ## Web access (optional)
 
-The local models only know what they learned in training. With web access on, the CLI can add current information to a turn:
-- it searches Ollama's hosted web search, or fetches a link you included;
-- it trims the results to the room left in the model's context;
-- it adds them to that turn's prompt as numbered, untrusted sources.
+The local models only know what they learned in training. With web access on, the CLI adds current information to a turn:
+- it searches a **self-hosted SearXNG** running on your machine, or takes a link you included;
+- it reads the top result page, or your link, directly from your machine;
+- it trims everything to the room left in the model's context, and adds it to that turn's prompt as numbered, untrusted sources.
 
-The model still runs on your machine, and the answer cites sources as [1], [2] and lists them underneath. The saved conversation keeps only your own words, so the results do not fill up later turns.
+The model still runs locally. The answer cites sources as [1], [2] and lists them underneath. The saved conversation keeps only your own words, so results do not fill up later turns. There is no account or API key, and no per-search cost.
 
-**Set up**
-1. Create a free Ollama account and an API key at https://ollama.com/settings/keys.
-2. Put the key in `.env.laya`, which git ignores: `LAYA_GATEWAY_WEB_API_KEY=<your key>`. `OLLAMA_API_KEY` in your shell also works.
-3. Run `make doctor-local`. The `web` section should show `"available": true`. It does not contact ollama.com.
+**Set up** (once; needs Docker Desktop running):
+```bash
+make web-up        # first run creates a private secret and pulls the pinned SearXNG image (~100 MB)
+make doctor-local  # "web" should show "searxng_running": true and "available": true
+make web-down      # stop it when you do not need web access
+```
+SearXNG listens only on `127.0.0.1:8888`, so no other machine can reach it. It does not restart on its own. It uses about 125 MB of memory and under 1% CPU when idle, capped at 384 MB and one CPU. Docker Desktop itself also has to be running, and on a Mac that is the larger cost.
 
 **When a turn uses the web** (`LAYA_GATEWAY_WEB`):
 
@@ -89,24 +92,27 @@ The model still runs on your machine, and the answer cites sources as [1], [2] a
 ```bash
 make chat PROMPT='What is the latest Ollama release?'            # auto: time-sensitive, so it searches
 make chat PROMPT='Who maintains the Laya project?' WEB=1         # ask for web results explicitly
+make chat PROMPT='Summarize https://example.com/some-article'    # reads that page directly
 make route PROMPT='weather in Toronto today'                     # shows "would_use": "fresh" without searching
 ```
 In `make ui`:
 - `/web <question>` asks a question with web results.
 - `/web auto|manual|off` changes the mode for the session.
-- `/web` alone shows the mode and whether a key is set.
+- `/web` alone shows the mode and the SearXNG address.
 
 A web turn shows `web: N result(s)` in its route badge, with the sources under the answer.
 
 **How it routes.** The router still scores your question as written. An automatically routed turn that uses web results goes at least to the 7B, because the 1.5B is weak at answering from several sources. A tier you pin with `/model` is respected.
 
+**Settings** (`.env.laya`): `LAYA_GATEWAY_WEB_SEARXNG_URL` (default `http://127.0.0.1:8888`), `LAYA_GATEWAY_WEB_MAX_RESULTS` (1–10, default 5), `LAYA_GATEWAY_WEB_READ_PAGES` (0–3 top results read in full, default 1; 0 uses search snippets only), `LAYA_GATEWAY_WEB_MAX_CHARS` (default 3,000).
+
 **Costs and limits**
-- **Machine load:** each web turn adds one HTTPS request, about 1 s, plus up to about 3,000 characters for the model to read. That is roughly 750 extra tokens, a few seconds at most on the 7B. Nothing extra stays loaded in memory.
-- **Not free in practice:** Ollama's docs describe web search as included with a free account. On 2026-12-03, though, this project's key got HTTP 402 "Add usage credits to use web search, or subscribe" for both search and fetch. Web access needs Ollama usage credits or a subscription; the CLI says so when that happens.
-- **Free tier:** where it is available, the free Ollama tier is rate-limited, and Ollama does not publish exact quotas. If a search fails, the reason is shown (for example "rate limit reached (HTTP 429)") and the model answers from its own knowledge.
-- **Privacy:** in `auto` mode, any message that matches the time-sensitive wording is sent to ollama.com as a search query. Use `manual` if you would rather decide each time.
-- **Reliability:** web text can be wrong, or can try to instruct the model. The prompt tells the model to treat it as information only. The model cannot act on anything, but it can still repeat a wrong claim, so check the cited sources.
+- **Machine load:** a web turn adds one local search (SearXNG waits up to 3–6 s for the public engines) and one page download. The 7B then reads up to about 3,000 more characters, roughly 750 tokens, which takes a few seconds at most.
+- **Privacy:** SearXNG forwards your query to public search engines from your own IP address, without cookies or an account. As configured, those are DuckDuckGo, Brave, Bing and Google's custom search, queried in parallel. On 2026-12-03 Bing returned a connection error and the other three answered. Pages are downloaded directly from your machine. In `auto` mode, any message matching the time-sensitive wording is searched; use `manual` if you would rather decide each time.
+- **Page reader safety:** the reader accepts http(s) links only, and refuses links with credentials and any host that resolves to a private, loopback or link-local address, re-checked on redirects. It follows at most three redirects, reads HTML or plain text only, and stops at 1.5 MB.
+- **Reliability:** public engines sometimes throttle or fail. SearXNG then returns fewer or no results, and the CLI says it answered without web results. Web text can be wrong or can try to instruct the model. The prompt tells the model to treat it as information only, and the model cannot act on anything, but it can still repeat a wrong claim, so check the cited sources.
 - **Long conversations:** results must fit the 7B's 4,096-token window under the CLI's conservative length estimate. In a long conversation there may be no room; the CLI says so, and `/clear` starts fresh.
+- **Licence:** SearXNG is AGPL-3.0. It runs here unmodified from its official image and is not redistributed by this project.
 
 ## Connect your own frontier model
 

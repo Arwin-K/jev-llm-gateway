@@ -431,3 +431,20 @@ No request has reached ollama.com yet. A real search needs the user's key in `.e
 With the user's key in `.env.laya`, `doctor` reported web available. One real `web_search` and one `web_fetch` request to ollama.com both returned **HTTP 402**: "Add usage credits to use web search, or subscribe". So this account has no free web-search allowance, contrary to Ollama's documentation.
 
 The CLI previously showed this only as "HTTP 402". It now names the cause and links to the plans page. No web result has reached a model yet. Real web access needs Ollama credits or a subscription, or a different search provider.
+
+## Web access through a local SearXNG — 2026-12-03 America/Toronto
+
+At the user's request, the Ollama-backed web search was removed. Its module, tests, key settings and the key in `.env.laya` are gone. It was replaced by a self-hosted SearXNG plus a page reader that runs on this machine (`docs/DECISIONS.md`, `docs/ROUTER.md` "Web access").
+- **Setup:** `make web-up` starts it and `make web-down` stops it.
+- **Tests:** `make verify` passed 252 tests (1 skipped), and Ruff passed.
+
+Real checks:
+- **SearXNG:** became healthy on loopback, using about 124–146 MB and under 1% CPU while idle. A JSON search returned 51 results from Brave, Google CSE and DuckDuckGo; Bing gave a connection error.
+- **doctor:** reported `searxng_running: true`, `available: true`.
+- **Search answer:** `make chat PROMPT='What is the latest Ollama release?'` searched (5 results, 1 page read). The 7B answered "v0.40.19", citing GitHub releases, in about 15 s including router load. Without web it had said "early 2023".
+- **Fixed during the checks:** Brave returned host-less redirect links (`http:///go/...`), which appeared as broken sources. They are now dropped.
+- **Link answer:** a question with a Wikipedia link was answered from that page alone.
+
+Not measured: answer quality across many questions, and keyword-trigger precision.
+
+Note: while removing the old key, a failed redaction printed the Ollama API key in this session's local tool output. The user was told to revoke it at ollama.com.

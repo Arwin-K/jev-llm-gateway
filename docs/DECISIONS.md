@@ -212,3 +212,25 @@ Results recorded under v1 templates have different template fingerprints and are
 - **Context.** Results are sized to the room left under the CLI's one-token-per-byte admission estimate for the 7B's 4,096-token window, so web turns are never refused for length. They are kept out of the saved conversation.
 - **Failures.** Failures (key rejected, rate limit, network, empty results) never block a turn; the note says the model answered from its own knowledge. Error messages never include the key.
 - **Not measured.** Answer quality with web results, the free tier's actual limits, and keyword-trigger precision have not been evaluated. Only offline tests with a mock transport exist until a real key is configured.
+
+## Web access moved to a self-hosted SearXNG; Ollama web search removed — 2026-12-03 America/Toronto
+
+- **Why.** This replaces the Ollama web-search decision above. Ollama's hosted search and fetch both returned HTTP 402 ("Add usage credits…") with the user's key. The user asked to pivot to a self-hosted SearXNG and delete the previous implementation.
+- **Removed.** `src/laya_gateway/web.py`, `tests/test_web.py`, the `LAYA_GATEWAY_WEB_API_KEY`/`OLLAMA_API_KEY` handling, and the key line in `.env.laya`. Earlier dated entries in this file and in `STATUS.md` are kept as history.
+- **Search.** A local SearXNG runs from `deploy/searxng`:
+  - image pinned by digest (2026.12.3-44427d4a8, AGPL-3.0, unmodified);
+  - bound to `127.0.0.1:8888` only, limited to 384 MB and 1 CPU, no restart policy;
+  - a random secret in a git-ignored file;
+  - JSON output on, and the limiter off, since it is a single-user loopback instance;
+  - Brave and Bing enabled next to the default DuckDuckGo for resilience.
+- **Pages.** The CLI reads the top result page, or a link the user gave, directly from this machine:
+  - only public addresses, checked on every redirect, with at most 3 redirects;
+  - HTML or plain text only, up to 1.5 MB.
+
+  Search snippets alone are about 150 characters, too thin to answer from.
+- **Unchanged.** Modes (auto/manual/off), keyword triggers, the per-turn prompt-only results, the lift of web turns from small to the 7B, the context-budget rule, and the `/web`, `--web` and `WEB=1` interfaces.
+- **Trade-offs.**
+  - Docker Desktop must run for web access, which is the main memory cost on a Mac. SearXNG itself measured 124–146 MB and under 1% CPU at idle.
+  - Queries go to public search engines from the user's IP address.
+  - Engine availability varies.
+- **Not measured.** Answer quality with web results and keyword-trigger precision.

@@ -180,3 +180,12 @@ The everyday Colab profile ran once on the following stack:
 - Ollama 0.40.16 with `OLLAMA_NUM_PARALLEL=2`
 
 The judge digest matched the Mac's. Grading took 1.9 h and training 33 min. The model was trained under Transformers 5.23.0 and loaded on the Mac for export and evaluation under the CLI environment's Transformers. Record: `evidence/everyday-colab-environment-20261130.json`.
+
+## Local SearXNG for web access — 2026-12-03 America/Toronto
+
+`deploy/searxng/compose.yaml` runs `searxng/searxng:2026.12.3-44427d4a8@sha256:86536739a79dcc0dfd2d5be129b241333ed0a3134cf393959957ab4f3b3c065d` (arm64, about 100 MB image) on Docker 29.6.2 and Compose 5.3.1.
+- **Network:** bound to `127.0.0.1:8888` only.
+- **Limits:** `mem_limit` 384m, 1 CPU, 2 Granian blocking threads, no restart policy, `no-new-privileges`.
+- **Secret:** `SEARXNG_SECRET` lives in the git-ignored `deploy/searxng/searxng.env` (mode 600), created by `scripts/searxng_secret.sh`.
+- **Engines:** general search uses DuckDuckGo (default), plus Brave and Bing enabled in `settings.yml`, and the image's Google CSE.
+- **Measured:** 124–146 MiB resident and 0.6–0.9% CPU while idle.
