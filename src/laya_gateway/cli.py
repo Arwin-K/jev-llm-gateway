@@ -12,6 +12,10 @@ def main(argv=None):
     chat.add_argument("--model", choices=("small", "medium", "frontier", "auto"), default="auto")
     chat.add_argument("--max-tokens", type=int)
     chat.add_argument("--show-route", action="store_true", help="print the routing decision to stderr")
+    web = chat.add_mutually_exclusive_group()
+    web.add_argument("--web", dest="web", action="store_const", const=True,
+                     help="add web search results (needs LAYA_GATEWAY_WEB_API_KEY)")
+    web.add_argument("--no-web", dest="web", action="store_const", const=False, help="never use the web")
     sub.add_parser("ui", help="interactive terminal chat that routes every message (needs the ui extra)")
     route = sub.add_parser("route", help="show where auto routing would send a prompt, without generating")
     route.add_argument("prompt")
@@ -68,12 +72,18 @@ def main(argv=None):
         import sys
         try:
             result = asyncio.run(complete_local(from_env(), args.prompt, tier=args.model,
-                                                max_tokens=args.max_tokens))
+                                                max_tokens=args.max_tokens, web=args.web))
         except (ValueError, RuntimeError) as exc:
             parser.error(str(exc))
+        if result.web_note:
+            print(f"web: {result.web_note}", file=sys.stderr)
         if args.show_route:
             print(describe_route(result.tier, result.model, result.decision), file=sys.stderr)
+            if result.web is not None:
+                print(describe_web(result.web, result.web_floor), file=sys.stderr)
         print(result.answer)
+        if result.web is not None:
+            print("\nSources:\n" + "\n".join(result.web.citation_lines()))
         return 0
     elif args.command == "ui":
         from .config import from_env
@@ -85,6 +95,7 @@ def main(argv=None):
     elif args.command == "route":
         from .chat import decide
         from .config import from_env
+        from .web import api_key, wants_web
         import asyncio
         import json
         settings = from_env()
@@ -100,11 +111,19 @@ def main(argv=None):
                           "fallback": decision.fallback_reason,
                           "probabilities": {k: round(v, 4) for k, v in decision.probabilities.items()},
                           "decision_ms": round(decision.duration_ms, 1),
-                          "frontier_enabled": settings.frontier_enabled}, indent=2))
+                          "frontier_enabled": settings.frontier_enabled,
+                          "web": {"would_use": wants_web(args.prompt, settings.web_mode),
+                                  "mode": settings.web_mode, "api_key_set": bool(api_key())}}, indent=2))
         return 0
     else:
         from .evaluation.commands import execute
         return execute(args)
+
+
+def describe_web(context, floored):
+    what = f"fetched {context.query}" if context.kind == "fetch" else f"{len(context.sources)} search result(s)"
+    lift = "; raised from small to medium for a web answer" if floored else ""
+    return f"web: {what} ({context.reason}){lift}"
 
 
 def describe_route(tier, model, decision):

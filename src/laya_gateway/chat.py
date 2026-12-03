@@ -12,6 +12,7 @@ from .routing.contracts import Decision, require_eligible
 from .routing.laya_choice import LayaChoiceRouter
 from .routing.laya_runtime import LayaRuntime
 from .transport import BackendTransport
+from .web import WebClient, WebContext, gather
 
 TIERS = {"auto", "small", "medium", "frontier"}
 LOCAL = ("small", "medium")
@@ -24,6 +25,9 @@ class ChatResult:
     answer: str
     decision_ms: float | None
     decision: Decision | None = None
+    web: WebContext | None = None
+    web_note: str | None = None
+    web_floor: bool = False
 
 
 def route_request(settings: Settings, prompt: str, max_tokens: int):
@@ -61,8 +65,13 @@ async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
                          transport: BackendTransport | None = None,
                          runtime: LayaRuntime | None = None,
                          router=None,
-                         budget: FrontierBudget | None = None) -> ChatResult:
-    """Route (for auto), then generate on one backend. Frontier is used only when enabled and budgeted."""
+                         budget: FrontierBudget | None = None,
+                         web: bool | None = None,
+                         web_client: WebClient | None = None) -> ChatResult:
+    """Route (for auto), then generate on one backend. Frontier is used only when enabled and budgeted.
+
+    web: None follows LAYA_GATEWAY_WEB, True asks for web results, False skips them. A web turn routed
+    automatically goes at least to the 7B; the 1.5B is too weak at answering from several sources."""
     if not prompt.strip():
         raise ValueError("prompt must not be empty")
     if tier not in TIERS:
@@ -74,12 +83,19 @@ async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
     messages = [{"role": "user", "content": prompt}]
     decision, closers = None, []
     selected = tier
+    context, note, floored = None, None, False
+    if web is not False:
+        context, note = await gather(settings, messages, prompt, limit, force=bool(web), client=web_client)
     owns_transport = transport is None
     transport = transport or BackendTransport(settings.timeout_seconds)
     try:
         if tier == "auto":
             decision, closers = await decide(settings, prompt, limit, router=router, runtime=runtime)
             selected = decision.tier
+            if context is not None and selected == "small":
+                selected, floored = "medium", True
+        if context is not None:
+            messages = [{"role": "user", "content": context.augment(prompt)}]
         if selected == "frontier":
             if not settings.frontier_enabled:
                 raise ValueError("frontier is not enabled: set its model, API key, rates and positive caps")
@@ -94,7 +110,7 @@ async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
         if not isinstance(answer, str):
             raise ValueError("generator returned a non-text answer")
         return ChatResult(selected, backend.model, answer,
-                          decision.duration_ms if decision else None, decision)
+                          decision.duration_ms if decision else None, decision, context, note, floored)
     finally:
         for closer in closers:
             closer.close()

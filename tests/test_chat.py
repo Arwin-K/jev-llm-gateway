@@ -59,3 +59,64 @@ def test_explicit_local_tier_skips_laya_decision():
     assert not runtime.initialized
     assert result.tier == "medium" and result.decision_ms is None
     assert transport.calls[0][0] == settings.medium
+
+
+def web_client(seen):
+    import httpx
+    from laya_gateway.web import WebClient
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={'results': [
+            {'title': 'Release notes', 'url': 'https://example.com/r', 'content': 'Version 9 shipped this week.'}]})
+    return WebClient('k', transport=httpx.MockTransport(handler))
+
+
+def test_web_turn_adds_results_and_lifts_small_to_medium(monkeypatch):
+    monkeypatch.setenv("LAYA_GATEWAY_WEB_API_KEY", "k")
+    settings = from_env()
+    runtime, transport, seen = FakeRuntime(settings), FakeTransport(), []
+    result = asyncio.run(complete_local(settings, "what is the latest release?", runtime=runtime,
+                                        transport=transport, web_client=web_client(seen)))
+    assert len(seen) == 1
+    assert result.tier == "medium" and result.web_floor and result.decision.tier == "small"
+    sent = transport.calls[0][1]["messages"]
+    assert len(sent) == 1 and "[1] Release notes" in sent[0]["content"]
+    assert sent[0]["content"].endswith("Question: what is the latest release?")
+    assert result.web.citation_lines() == ["[1] Release notes — https://example.com/r"]
+
+
+def test_web_can_be_skipped_or_requested_per_call(monkeypatch):
+    monkeypatch.setenv("LAYA_GATEWAY_WEB_API_KEY", "k")
+    settings = from_env()
+    seen = []
+    skipped = asyncio.run(complete_local(settings, "latest news", tier="small", transport=FakeTransport(),
+                                         web=False, web_client=web_client(seen)))
+    assert seen == [] and skipped.web is None and skipped.tier == "small"
+    transport = FakeTransport()
+    asked = asyncio.run(complete_local(settings, "tell me about Laya", tier="small", transport=transport,
+                                       web=True, web_client=web_client(seen)))
+    # A pinned tier is respected; only automatic routing is lifted for web answers.
+    assert len(seen) == 1 and asked.tier == "small" and asked.web.reason == "requested"
+    assert "Question: tell me about Laya" in transport.calls[0][1]["messages"][0]["content"]
+
+
+def test_web_failure_is_reported_and_the_turn_still_answers(monkeypatch):
+    import httpx
+    from laya_gateway.web import WebClient
+    monkeypatch.setenv("LAYA_GATEWAY_WEB_API_KEY", "k")
+    failing = WebClient('k', transport=httpx.MockTransport(lambda r: httpx.Response(429)))
+    transport = FakeTransport()
+    result = asyncio.run(complete_local(from_env(), "latest news", tier="medium", transport=transport,
+                                        web_client=failing))
+    assert result.answer == "local answer" and result.web is None and "rate limit" in result.web_note
+    assert transport.calls[0][1]["messages"] == [{"role": "user", "content": "latest news"}]
+
+
+def test_cli_describes_web_use():
+    from laya_gateway.cli import describe_web
+    from laya_gateway.web import Source, WebContext
+    search = WebContext("search", "q", "fresh", (Source("t", "https://a", "c"), Source("u", "https://b", "d")))
+    assert describe_web(search, True) == "web: 2 search result(s) (fresh); raised from small to medium for a web answer"
+    fetch = WebContext("fetch", "https://x", "link", (Source("t", "https://x", "c"),))
+    assert describe_web(fetch, False) == "web: fetched https://x (link)"
