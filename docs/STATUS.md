@@ -394,3 +394,14 @@ The results zip was imported by hash, and `make export-everyday-router` and `mak
 The everyday router ranks everyday prompts far better than the current router: mean AURC 0.220 vs 0.404. On benchmark validation it is slightly better: 0.149 vs 0.154. Under the pre-registered rule it is **not adopted**, because at the 0.90 target it still keeps no prompt on the small model. The CLI default is unchanged.
 
 Details: `docs/EXPERIMENTS.md`, 2026-12-03. The held-out test, including the everyday test labels, remains unread. Any follow-up to get prompts kept on the small model is a new experiment and needs its own pre-registration.
+
+### Everyday router is now the CLI default (user decision) — 2026-12-03
+
+The user chose to override the pre-registered rule; see `docs/DECISIONS.md`. `config/laya.env.example` and `.env.laya` now point to `runs/success-router-everyday-20261130`, and `docs/ROUTER.md` reports its validation figures.
+
+Real local checks with the new default:
+- `make doctor-local` loaded it on MPS and confirmed it was trained for `qwen2.5:1.5b`/`qwen2.5:7b`. Its 0.90 thresholds are small 0.822 and medium 0.773; frontier is disabled.
+- `make route` kept "hello", "thanks!" and "What is 7 times 8?" on the 7B, with P(medium) 0.89–0.91. It flagged a graduate-level quantum entanglement prompt for escalation (P(medium) 0.556) and kept it on the 7B because no frontier model is configured.
+- `make chat` answered "thanks!" through the 7B.
+
+No prompt stays on the 1.5B at this target.

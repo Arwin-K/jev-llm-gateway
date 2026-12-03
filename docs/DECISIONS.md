@@ -190,3 +190,11 @@ Results recorded under v1 templates have different template fingerprints and are
 - **What happens to it.** Following the benchmark precedent, where repeated backend errors were left out of the binary outcomes, the prompt has no small-tier label. The labels step then drops it for both tiers. It is recorded as `unanswered` in the Colab bundle, along with its last error.
 - **Effect.** Everyday validation has 177 labelled prompts instead of 178. Training is unaffected.
 - **Not chosen.** Counting it as "small incorrect" would also be defensible. It was not chosen because no rule for it was registered before the labels existed.
+
+## Everyday router made the CLI default by user decision — 2026-12-03 America/Toronto
+
+- **Decision.** The user chose to make `runs/success-router-everyday-20261130` the CLI default, in both `config/laya.env.example` and the local `.env.laya`. It replaces `runs/success-router-20261130`.
+- **Not an adoption under the rule.** This overrides the pre-registered adoption rule of 2026-11-30, which the router did not pass. Condition 1 failed because the 0.90 target keeps no prompt on the small model. Condition 2 passed.
+- **Basis.** On validation, scored once, the router ranks everyday prompts much better: mean AURC 0.220 vs 0.404. At the 0.90 target its kept accuracy on everyday prompts is 0.882, where the old router's is 0.711, below the 0.751 of a same-share random router. It is also slightly better on benchmarks, with mean AURC 0.149 vs 0.154.
+- **Trade-off accepted.** With a frontier model enabled it escalates more prompts: 62% of everyday and 38% of benchmark validation, against 20% and 28% for the old router. Without one, both routers send every prompt to the 7B, so local compute is unchanged.
+- **Still open.** Keeping prompts on the small model remains an open goal. Any follow-up needs its own pre-registration. The held-out test is still unread.

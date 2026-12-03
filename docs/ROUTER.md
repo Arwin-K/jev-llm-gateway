@@ -8,14 +8,18 @@ This router keeps each prompt on the cheapest model likely to answer it correctl
 2. Tiers are tried cheapest first. A prompt stays on the first tier whose probability clears that tier's threshold.
 3. If none clears, the prompt goes to your frontier model, provided it is enabled and within its spending caps. Without a frontier model, it goes to the most capable local tier, and the decision says it would have escalated.
 
-The thresholds come from a **kept-accuracy target** chosen on training data:
+The thresholds come from a **kept-accuracy target** chosen on training data. The default artifact is `runs/success-router-everyday-20261130`. It was trained on 1,498 benchmark prompts (GSM8K math, MMLU multiple choice, MBPP code) plus 849 everyday chat prompts graded by `phi4:14b` (`docs/EVERYDAY_ROUTER_DATA.md`). Its thresholds were chosen on train only. Measured on validation:
 
-| Target | Measured on validation (thresholds chosen on train only) |
-|---|---|
-| `0.90` (default) | about 72% of prompts kept on the local 7B, at 91% accuracy; about 28% escalated |
-| `0.95` | about 43% kept local, at 94% accuracy; about 57% escalated |
+| Target | Benchmark validation (499) | Everyday validation (177) |
+|---|---|---|
+| `0.90` (default) | 62% kept on the local 7B at 93.5% accuracy; 38% escalated | 38% kept on the 7B at 88.2% accuracy; 62% escalated |
+| `0.95` | 45% kept at 94.2%; 55% escalated | none kept; everything escalates |
 
-These figures come from the project's 500-prompt validation split (GSM8K math, MMLU multiple choice, MBPP code). The one-time held-out test has not been run yet. The router was trained on those benchmark prompt formats, so its estimates for free-form chat prompts are untested. Quality on escalated prompts depends on your frontier model, which was not measured.
+At these targets **no prompt stays on the 1.5B model**. Easy messages such as "hello" score about P(small) 0.81, just under the 0.82 small threshold. Without a frontier model, every prompt therefore runs on the 7B.
+
+This router is the default by the user's decision, not by the pre-registered adoption rule, which it did not pass. It ranks everyday prompts much better than the earlier benchmark-only router (`runs/success-router-20261130`): mean AURC 0.220 vs 0.404, and slightly better on benchmarks, 0.149 vs 0.154. On everyday prompts the earlier router kept 80% local at only 71% accuracy. To go back to it, set `LAYA_GATEWAY_ROUTER_ARTIFACT=runs/success-router-20261130`.
+
+The one-time held-out test has not been run yet. Everyday labels come from an LLM judge, not human grading. Quality on escalated prompts depends on your frontier model, which was not measured.
 
 ## Use it
 
