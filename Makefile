@@ -6,7 +6,8 @@ PYTHON ?= .venv/bin/python
 	setup-laya-vega fetch-laya-vega laya-vega-features laya-vega-sweep laya-vega-audit \
 	setup-distilbert fetch-distilbert distilbert-success \
 	fetch-everyday everyday-manifest everyday-answers everyday-label distilbert-everyday export-everyday-router \
-	everyday-colab-bundle everyday-colab-import everyday-router-eval
+	everyday-colab-bundle everyday-colab-import everyday-router-eval \
+	web-setup web-up web-down
 
 # Install the locked, offline test environment without optional model stacks.
 setup-test:
@@ -194,3 +195,21 @@ everyday-colab-bundle:
 everyday-colab-import:
 	@test -n "$(RESULTS)" || { echo "Usage: make everyday-colab-import RESULTS=<downloaded results zip>"; exit 2; }
 	$(PYTHON) scripts/everyday_colab.py unpack '$(RESULTS)'
+
+# ---------------------------------------------------------------------------
+# Optional web access: a local SearXNG metasearch instance on 127.0.0.1:8888 (docs/ROUTER.md, "Web access").
+# Needs Docker Desktop running. Free, no account; searches go from this machine to public search engines.
+SEARXNG := docker compose -f deploy/searxng/compose.yaml
+SEARXNG_URL ?= http://127.0.0.1:8888
+
+web-setup:
+	sh scripts/searxng_secret.sh
+	$(SEARXNG) pull
+
+web-up:
+	sh scripts/searxng_secret.sh
+	$(SEARXNG) up -d
+	sh scripts/searxng_wait.sh $(SEARXNG_URL)
+
+web-down:
+	$(SEARXNG) down

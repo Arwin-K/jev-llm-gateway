@@ -1,0 +1,19 @@
+# Minimal overrides on SearXNG's defaults for a single local user. The JSON format is what the CLI reads.
+use_default_settings: true
+general:
+  instance_name: "laya-local"
+  enable_metrics: false
+server:
+  # The secret comes from SEARXNG_SECRET (deploy/searxng/searxng.env), never from this committed file.
+  limiter: false          # loopback-only instance; the limiter needs Valkey and protects public servers
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+search:
+  safe_search: 1
+  formats:
+    - html
+    - json
+outgoing:
+  request_timeout: 3.0
+  max_request_timeout: 6.0

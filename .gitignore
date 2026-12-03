@@ -13,3 +13,4 @@ runs/
 HANDWRITTEN_JOURNAL.md
 .venv-figures/
 data/everyday_sources/
+deploy/searxng/searxng.env
