@@ -448,3 +448,18 @@ Real checks:
 Not measured: answer quality across many questions, and keyword-trigger precision.
 
 Note: while removing the old key, a failed redaction printed the Ollama API key in this session's local tool output. The user was told to revoke it at ollama.com.
+
+### `make ui` manages SearXNG — 2026-12-03
+
+At the user's request, `make ui` now runs `scripts/ui_with_web.sh`:
+- **Start:** SearXNG starts before the chat and is health-checked.
+- **Stop:** the container is removed when the chat ends. The exit traps cover INT, TERM and HUP, as well as a normal exit.
+- **Left alone:** an instance that was already running before the chat.
+- **Docker down:** the chat opens without web access.
+- **Web off:** SearXNG is not started.
+
+`tests/test_ui_with_web.py` runs the real script with stand-in docker, curl and chat commands. It covers start/stop order, exit-status pass-through, a killed chat, web off, an already-running instance, Docker down and a failed start, plus the secret file's mode 600. `make verify` passed 258 tests (1 skipped).
+
+Real runs:
+- **Ctrl+C:** `make ui` in a pseudo-terminal reached "Ready." in 5.8 s with SearXNG running. Ctrl+C (Textual's quit key) printed "Stopping SearXNG…", and no container remained.
+- **Closing the terminal:** closing the pseudo-terminal from Python did not deliver a hang-up, so the chat kept running. Sending SIGHUP to the chat's process group, which a real terminal sends when its window closes, removed the container, and all chat processes exited.

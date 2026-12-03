@@ -72,11 +72,19 @@ The local models only know what they learned in training. With web access on, th
 
 The model still runs locally. The answer cites sources as [1], [2] and lists them underneath. The saved conversation keeps only your own words, so results do not fill up later turns. There is no account or API key, and no per-search cost.
 
-**Set up** (once; needs Docker Desktop running):
+**Set up:** start Docker Desktop. `make ui` does the rest:
+- It starts SearXNG before the chat opens. The first run also creates a private secret and pulls the pinned image, about 100 MB.
+- It removes the container when the chat ends: `/quit`, Ctrl+C, an error, or closing the terminal.
+- If Docker is not running, the chat opens anyway, without web access, and says so. Docker Desktop is not started for you.
+- If SearXNG was already running (from `make web-up` or another open chat), it is left running when this chat ends.
+- With `LAYA_GATEWAY_WEB=off`, SearXNG is not started at all.
+- A force-killed chat (`kill -9`) cannot clean up; `make web-down` removes what it left.
+
+For `make chat` or `make route`, start and stop it yourself:
 ```bash
-make web-up        # first run creates a private secret and pulls the pinned SearXNG image (~100 MB)
+make web-up        # start SearXNG and wait until it is healthy
 make doctor-local  # "web" should show "searxng_running": true and "available": true
-make web-down      # stop it when you do not need web access
+make web-down      # stop it
 ```
 SearXNG listens only on `127.0.0.1:8888`, so no other machine can reach it. It does not restart on its own. It uses about 125 MB of memory and under 1% CPU when idle, capped at 384 MB and one CPU. Docker Desktop itself also has to be running, and on a Mac that is the larger cost.
 

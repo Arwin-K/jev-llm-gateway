@@ -60,7 +60,7 @@ chat:
 # Textual draws on stderr, so it must not be redirected.
 ui:
 	@test -f .env.laya || { echo "Run 'make laya-config' and review .env.laya first"; exit 2; }
-	@set -a; . ./.env.laya; set +a; HF_HUB_OFFLINE=1 .venv-laya/bin/laya-gateway ui
+	@set -a; . ./.env.laya; set +a; sh scripts/ui_with_web.sh
 
 # Show where auto routing would send a prompt and why, without generating an answer.
 route:
