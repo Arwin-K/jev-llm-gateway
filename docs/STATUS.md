@@ -463,3 +463,19 @@ At the user's request, `make ui` now runs `scripts/ui_with_web.sh`:
 Real runs:
 - **Ctrl+C:** `make ui` in a pseudo-terminal reached "Ready." in 5.8 s with SearXNG running. Ctrl+C (Textual's quit key) printed "Stopping SearXNG…", and no container remained.
 - **Closing the terminal:** closing the pseudo-terminal from Python did not deliver a hang-up, so the chat kept running. Sending SIGHUP to the chat's process group, which a real terminal sends when its window closes, removed the container, and all chat processes exited.
+
+### Web triggers widened after "it never searches" — 2026-12-03
+
+The user reported that web access did nothing. A real `make ui` session showed a triggered search working: "weather in Toronto today" gave 5 results and today's weather. Of 13 typical questions, though, the keyword trigger missed 9, including "search up …" and "look up …".
+
+Changes (`docs/DECISIONS.md`): lookup wording counts as a request, there are more time-sensitive keywords, an `always` mode, a second try with search after an out-of-date answer, and a prompt that tells the model the results are newer than its training. `make verify` passed 264 tests (1 skipped).
+
+Real session turns (router, SearXNG, `qwen2.5:7b`):
+
+| Question | What happened | Time |
+|---|---|---|
+| "who won the super bowl?" | searched; answered Seahawks over Patriots 29–13 in Super Bowl LX, cited | 6.3 s |
+| "search up the ollama github" | searched (asked in words); github.com/ollama/ollama | 8.1 s |
+| "what are the specs of the M5 MacBook Pro?" | first answer invented M1 specs "as of my last update"; searched and answered from Apple's spec page | 26.1 s |
+| "who is the ceo of openai?" | searched; Sam Altman, cited from Wikipedia | 3.3 s |
+| "hello" | no search | 0.5 s |

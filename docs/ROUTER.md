@@ -92,9 +92,12 @@ SearXNG listens only on `127.0.0.1:8888`, so no other machine can reach it. It d
 
 | Mode | Searches when |
 |---|---|
-| `auto` (default) | you ask with `/web` or `--web`, the message contains a link, or it asks about something time-sensitive ("today", "latest", "news", "weather", a recent year, ...) |
-| `manual` | only when you ask with `/web` or `--web` |
+| `auto` (default) | you ask: `/web`, `--web`, or wording such as "search up", "look up", "google", "find … online"; the message contains a link; or it asks about something current ("today", "latest", "news", "weather", "who won", "who is the CEO/president of", prices, scores, releases, versions, "time in", ...). If an answer given without the web says its knowledge may be out of date ("as of my last update", "I don't have real-time information"), the question is searched and answered again. |
+| `always` | every message; slower, but never misses |
+| `manual` | only when you ask (`/web`, `--web`, "search up", "look up", ...) |
 | `off` | never |
+
+Ordinary chat, maths, coding and explanation questions do not search in `auto`. When the second try replaces an out-of-date answer, both answers stay on screen with a note between them, but only the searched answer stays in the conversation. In a real run, "what are the specs of the M5 MacBook Pro?" first got an invented answer describing M1 chips; the second try answered from Apple's spec page.
 
 **Use it**
 ```bash
@@ -105,7 +108,7 @@ make route PROMPT='weather in Toronto today'                     # shows "would_
 ```
 In `make ui`:
 - `/web <question>` asks a question with web results.
-- `/web auto|manual|off` changes the mode for the session.
+- `/web auto|always|manual|off` changes the mode for the session.
 - `/web` alone shows the mode and the SearXNG address.
 
 A web turn shows `web: N result(s)` in its route badge, with the sources under the answer.

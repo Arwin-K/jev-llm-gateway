@@ -234,3 +234,15 @@ Results recorded under v1 templates have different template fingerprints and are
   - Queries go to public search engines from the user's IP address.
   - Engine availability varies.
 - **Not measured.** Answer quality with web results and keyword-trigger precision.
+
+## When web access searches: wider triggers, asking in words, out-of-date answers — 2026-12-03 America/Toronto
+
+- **Problem.** The user reported that web access never searched. Checked against typical questions, the keyword trigger missed most of them, including explicit "search up …" and "look up …" requests. A triggered search worked in the real chat, so the pipeline itself was fine.
+- **Changes.**
+  - Lookup wording now counts as a request: "search up/for", "look up", "google", "find … online", "on the internet", or a message starting with "search". It searches even in `manual` mode, and the wording is removed from the query.
+  - The time-sensitive keywords now also cover winners, office holders, prices, scores, results, updates, releases and versions, "time in", "population of" and similar.
+  - A new `always` mode searches every message.
+  - In `auto`, an answer given without the web that admits stale knowledge is searched and answered again, on the same tier or lifted from small to the 7B. Examples: "as of my last update", "knowledge cutoff", "I don't have real-time information", "check the official … website". The out-of-date answer is dropped from the conversation and stats. This catches questions no keyword list covers, at the cost of a second generation on those turns only.
+  - The web prompt now says the results are newer than the model's training. Before this, the 7B called a 2026 Super Bowl result "hypothetical".
+- **Trade-off.** Broader keywords will sometimes search when it was not needed: a few seconds, and a query sent to the search engines. Users who want to decide each time can use `manual`.
+- **Not measured.** Trigger precision and recall on a labelled set.
