@@ -479,3 +479,23 @@ Real session turns (router, SearXNG, `qwen2.5:7b`):
 | "what are the specs of the M5 MacBook Pro?" | first answer invented M1 specs "as of my last update"; searched and answered from Apple's spec page | 26.1 s |
 | "who is the ceo of openai?" | searched; Sam Altman, cited from Wikipedia | 3.3 s |
 | "hello" | no search | 0.5 s |
+
+### Chat crash on clicking a code block — 2026-12-03
+
+The user hit a crash in `make ui`: Textual 8.2.8 raised `AttributeError: 'NoneType' object has no attribute 'region'` in `Screen._forward_event`. A mouse press had started a text selection on a Markdown code block (`#code-content`) whose parent was already gone. The `make ui` wrapper still removed SearXNG.
+
+Fixes:
+- **Append-only streaming:** answers stream through `Markdown.get_stream`, so code blocks are no longer rebuilt on every chunk.
+- **Safety net:** `ChatScreen` drops a press that hits this upstream error instead of closing the chat.
+- **Second-try display:** the second answer of an out-of-date retry had shown both answers' text in one widget. It now gets its own.
+
+Textual 8.2.8 is the latest release, so there was no upgrade to take.
+
+Checks:
+- **Unit test:** reproduces the exact state. Textual's own screen raises; the chat's screen does not, and the app keeps running.
+- **Headless tests:** a streamed code answer arrives intact, and a replaced answer and its searched answer render as two answers.
+- **Live session:** a real `make ui` received 6,120 and then 3,375 real mouse clicks over the answer area, during and after streaming, without crashing. Ctrl+C then removed SearXNG.
+- **Real model:** a code answer from `qwen2.5:7b` arrived complete, with both code blocks rendered.
+- **Suite:** `make verify` passed 267 tests (1 skipped).
+
+The original crash was not reproduced with simulated clicks, either headlessly or in the live session, so its exact timing is not confirmed.
