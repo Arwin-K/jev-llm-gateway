@@ -289,3 +289,84 @@ def test_out_of_date_answer_stays_when_search_is_unavailable_or_not_automatic(tm
     session.command('/web manual')
     session._web_client = web_client(lambda r: pytest.fail('no search in manual mode'))
     assert [k for k, _ in asyncio.run(collect(session, 'tell me about the boss'))] == ['route', 'text', 'done']
+
+
+def test_press_on_a_detached_code_block_does_not_close_the_chat(tmp_path):
+    """The crash from a real session: Textual 8.2.8 starts a text selection on a code block that was
+    just detached (parent None) and raises AttributeError. The chat's screen drops that press."""
+    from textual import events
+    from textual.geometry import Offset
+    from textual.screen import Screen
+    from textual.widgets import Label
+    from laya_gateway.ui.app import ChatScreen, RouterChat
+
+    async def run():
+        session, _ = make_session(tmp_path)
+        app = RouterChat(session)
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            screen = app.screen
+            assert isinstance(screen, ChatScreen)
+            detached = Label('code', id='code-content')      # never mounted: parent is None
+            screen.get_widget_and_offset_at = lambda x, y: (detached, Offset(0, 0))
+            press = events.MouseDown(None, 3, 3, 0, 0, 1, False, False, False, screen_x=3, screen_y=3)
+            upstream_crashes = True
+            try:
+                Screen._forward_event(screen, press)
+            except AttributeError:
+                pass
+            else:
+                upstream_crashes = False
+            screen._forward_event(press)                    # must not raise
+            await pilot.pause()
+            return upstream_crashes, app.is_running
+    upstream_crashes, running = asyncio.run(run())
+    assert running
+    if not upstream_crashes:
+        pytest.skip('Textual no longer raises here; ChatScreen._forward_event can be removed')
+
+
+def test_terminal_app_streams_code_answers_intact(tmp_path):
+    from textual.widgets import Input, Markdown
+    from laya_gateway.ui.app import RouterChat
+    answer = 'Here:\n\n```python\ndef reverse(xs):\n    return xs[::-1]\n```\n\nDone.'
+    chunks = [answer[i:i + 3] for i in range(0, len(answer), 3)]
+
+    async def run():
+        session, _ = make_session(tmp_path, (.2, .8), handler=lambda r: httpx.Response(
+            200, text=sse(*chunks), headers={'content-type': 'text/event-stream'}))
+        app = RouterChat(session)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.pause()
+            app.query_one('#prompt', Input).value = 'code please'
+            await pilot.press('enter')
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            widget = app.query('.answer').results(Markdown).__next__()
+            return widget.source, len(app.query('#code-content'))
+    source, code_blocks = asyncio.run(run())
+    assert source == answer and code_blocks == 1
+
+
+def test_terminal_app_shows_a_replaced_answer_and_the_searched_one_separately(tmp_path):
+    from textual.widgets import Input, Markdown, Static
+    from laya_gateway.ui.app import RouterChat
+    handler, _ = sse_queue('As of my last update in 2023, it was someone.', 'It is X [1].')
+
+    async def run():
+        session, _ = make_session(tmp_path, (.2, .8), (.2, .8), handler=handler)
+        session._web_client, session._web_reader = web_client(results), no_pages
+        app = RouterChat(session)
+        async with app.run_test(size=(100, 40)) as pilot:
+            await pilot.pause()
+            app.query_one('#prompt', Input).value = 'tell me about the boss'
+            await pilot.press('enter')
+            await app.workers.wait_for_complete()
+            await pilot.pause()
+            answers = [w.source for w in app.query('.answer').results(Markdown)]
+            notes = [str(w.render()) for w in app.query('.note').results(Static)]
+            sources = [str(w.render()) for w in app.query('.sources').results(Static)]
+        return answers, notes, sources
+    answers, notes, sources = asyncio.run(run())
+    assert answers == ['As of my last update in 2023, it was someone.', 'It is X [1].']
+    assert any('out of date' in n for n in notes) and sources == ['[1] News — https://n.example']
