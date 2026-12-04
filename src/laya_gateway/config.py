@@ -111,8 +111,8 @@ class Settings:
             raise ConfigError("router target must be written with two decimals, for example 0.90 or 0.95")
         if self.router_device not in {"cpu", "mps", "cuda"}:
             raise ConfigError("router device must be cpu, mps or cuda")
-        if self.web_mode not in {"auto", "manual", "off"}:
-            raise ConfigError("LAYA_GATEWAY_WEB must be auto, manual or off")
+        if self.web_mode not in {"auto", "always", "manual", "off"}:
+            raise ConfigError("LAYA_GATEWAY_WEB must be auto, always, manual or off")
         if not 1 <= self.web_max_results <= 10:
             raise ConfigError("web max results must be between 1 and 10")
         if not 500 <= self.web_max_chars <= 20000:

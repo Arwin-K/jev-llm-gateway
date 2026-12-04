@@ -23,7 +23,7 @@ from ..config import Settings
 from ..routing.admission import request_for
 from ..routing.contracts import Decision, RoutingError, require_eligible
 from ..transport import BackendTransport
-from ..web import MODES as WEB_MODES, SearxngClient, WebContext, gather, read_page
+from ..web import MODES as WEB_MODES, SearxngClient, WebContext, gather, looks_stale, read_page
 
 ORDER = ('small', 'medium', 'frontier')
 TARGETS = ('0.90', '0.95')
@@ -33,7 +33,7 @@ HELP = """Commands:
   /why                                explain the last routing decision
   /stats                              where this session's turns went
   /web <question>                     answer with web results (local SearXNG: make web-up)
-  /web auto|manual|off                when to search: automatically, only on /web, or never
+  /web auto|always|manual|off         when to search: automatically, every message, only on request, or never
   /clear                              start a new conversation (resets the sticky tier)
   /help                               this list
   /quit                               leave"""
@@ -174,12 +174,12 @@ class ChatSession:
             return self.stats.summary(self.settings.frontier_enabled)
         if name == '/web':
             if not args:
-                return (f'web: {self.web_mode} (SearXNG at {self.settings.web_searxng_url}; `make web-up` starts it); '
-                        '/web auto|manual|off changes it, /web <question> asks with results')
+                return (f'web: {self.web_mode} (SearXNG at {self.settings.web_searxng_url}; `make ui` starts it); '
+                        '/web auto|always|manual|off changes it, /web <question> asks with results')
             if len(args) == 1 and args[0].lower() in WEB_MODES:
                 self.web_mode = args[0].lower()
                 return f'web: {self.web_mode}'
-            return 'usage: /web auto|manual|off, or /web <question>'
+            return 'usage: /web auto|always|manual|off, or /web <question>'
         if name == '/clear':
             self.messages, self.floor = [], None
             return 'new conversation'
@@ -202,6 +202,8 @@ class ChatSession:
             lines.append('router chose small; raised to medium because the turn answers from web results')
         if turn.web is not None:
             lines.append(f'web: {turn.web.kind} ({turn.web.reason}), {len(turn.web.sources)} source(s)')
+            if turn.web.reason == 'stale':
+                lines.append('searched because the answer without the web said its knowledge may be out of date')
         if d.fallback_reason:
             lines.append('note: would escalate to a frontier model if one were enabled')
         return '\n'.join(lines)
@@ -230,13 +232,36 @@ class ChatSession:
 
     async def send(self, text: str, *, force_web: bool = False):
         """Async generator of UI events: ('note', message), ('route', Turn), ('text', chunk), ('done', Turn),
-        ('error', message)."""
+        ('error', message). In auto web mode, an answer given without the web that says its knowledge may be
+        out of date is replaced: the turn is searched and answered again (a note, then a second route/done)."""
         limit = self.settings.max_output_tokens
         self.messages.append({'role': 'user', 'content': text})
         context, note = await gather(self.settings, self.messages, text, limit, mode=self.web_mode,
                                      force=force_web, client=self._web_client, reader=self._web_reader)
         if note:
             yield 'note', f'web: {note}'
+        finished = None
+        async for event in self._turn(text, context, limit):
+            if event[0] == 'done':
+                finished = event[1]
+            yield event
+        if (finished is None or context is not None or force_web or self.web_mode != 'auto'
+                or not looks_stale(self.messages[-1]['content'])):
+            return
+        retry, retry_note = await gather(self.settings, self.messages[:-1], text, limit, mode=self.web_mode,
+                                         force=True, client=self._web_client, reader=self._web_reader)
+        if retry is None:
+            if retry_note:
+                yield 'note', f'web: {retry_note}'
+            return
+        yield 'note', 'web: that answer may be out of date, so the question was searched and is answered again below'
+        self.messages.pop()          # the out-of-date answer leaves the conversation and the stats
+        self.stats.turns.pop()
+        async for event in self._turn(text, replace(retry, reason='stale'), limit):
+            yield event
+
+    async def _turn(self, text: str, context: WebContext | None, limit: int):
+        """Route and stream one answer to the last user message, with web results if given."""
         outgoing = list(self.messages)
         if context is not None:
             outgoing[-1] = {'role': 'user', 'content': context.augment(text)}

@@ -245,3 +245,47 @@ def test_terminal_app_web_command_shows_badge_and_sources(tmp_path, monkeypatch)
     assert sources == ['[1] News — https://n.example']
     assert 'web: auto' in status
     assert 'Question: who maintains Laya?' in json.loads(seen[0].content)['messages'][-1]['content']
+
+
+
+def sse_queue(*answers):
+    answers = list(answers)
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, text=sse(answers.pop(0)), headers={'content-type': 'text/event-stream'})
+    return handler, bodies
+
+
+def test_out_of_date_answer_is_replaced_by_a_searched_one(tmp_path):
+    handler, bodies = sse_queue('As of my last update in 2023, the CEO was someone.', 'The CEO is X [1].')
+    session, _ = make_session(tmp_path, (.2, .8), (.2, .8), handler=handler)
+    session._web_client, session._web_reader = web_client(results), no_pages
+    events = asyncio.run(collect(session, 'tell me about the company boss'))
+    kinds = [k for k, _ in events]
+    assert kinds == ['route', 'text', 'done', 'note', 'route', 'text', 'done']
+    assert 'out of date' in events[3][1]
+    final = events[-1][1]
+    assert final.web.reason == 'stale' and 'Question: tell me about the company boss' in bodies[1]['messages'][-1]['content']
+    # Only the searched answer stays in the conversation and the stats.
+    assert session.messages == [{'role': 'user', 'content': 'tell me about the company boss'},
+                                 {'role': 'assistant', 'content': 'The CEO is X [1].'}]
+    assert len(session.stats.turns) == 1 and 'out of date' in session.command('/why')
+
+
+def test_out_of_date_answer_stays_when_search_is_unavailable_or_not_automatic(tmp_path):
+    def refused(request):
+        raise httpx.ConnectError('refused')
+    handler, bodies = sse_queue('As of my last update in 2023, it was 1.')
+    session, _ = make_session(tmp_path, (.2, .8), handler=handler)
+    session._web_client, session._web_reader = web_client(refused), no_pages
+    events = asyncio.run(collect(session, 'tell me about the boss'))
+    assert [k for k, _ in events] == ['route', 'text', 'done', 'note'] and 'make web-up' in events[-1][1]
+    assert len(bodies) == 1 and session.messages[-1]['content'].startswith('As of my last update')
+
+    handler, bodies = sse_queue('As of my last update in 2023, it was 1.')
+    session, _ = make_session(tmp_path, (.2, .8), handler=handler)
+    session.command('/web manual')
+    session._web_client = web_client(lambda r: pytest.fail('no search in manual mode'))
+    assert [k for k, _ in asyncio.run(collect(session, 'tell me about the boss'))] == ['route', 'text', 'done']

@@ -39,6 +39,18 @@ async def failing_reader(url, timeout=None):
 
 
 def test_when_a_message_wants_the_web():
+    for question in ('who won the super bowl?', 'who is the ceo of openai?', 'what time is it in tokyo?',
+                     'any updates on the mars mission?', 'who is the president of the united states?'):
+        assert web.wants_web(question, 'auto') == 'fresh', question
+    for question in ('hello', 'thanks!', 'what is 7 times 8?', 'explain photosynthesis',
+                     'implement binary search in python', 'write a python function to reverse a list'):
+        assert web.wants_web(question, 'auto') is None, question
+    # Asking in words counts as a request, even in manual mode.
+    for question in ('search up the ollama github', 'look up the population of canada',
+                     'can you google the best pizza in toronto', 'find this online please', 'search ollama docs'):
+        assert web.wants_web(question, 'manual') == 'asked', question
+    assert web.wants_web('explain photosynthesis', 'always') == 'always'
+    assert web.wants_web('https://example.com', 'always') == 'link'
     assert web.wants_web('what is the latest ollama release?', 'auto') == 'fresh'
     assert web.wants_web('weather in Toronto today', 'auto') == 'fresh'
     assert web.wants_web('who won the 2026 election', 'auto') == 'fresh'
@@ -156,8 +168,28 @@ def test_status_reports_searxng_health():
 def test_settings_validate_web_options(monkeypatch):
     monkeypatch.setenv('LAYA_GATEWAY_WEB', 'Manual')
     assert from_env().web_mode == 'manual'
-    for bad in (dict(web_mode='always'), dict(web_max_results=11), dict(web_max_chars=100),
+    assert replace(from_env(), web_mode='always').web_mode == 'always'
+    for bad in (dict(web_mode='sometimes'), dict(web_max_results=11), dict(web_max_chars=100),
                 dict(web_read_pages=4), dict(web_searxng_url='127.0.0.1:8888'),
                 dict(web_searxng_url='http://user:pw@127.0.0.1:8888')):
         with pytest.raises(ConfigError):
             replace(from_env(), **bad)
+
+
+def test_out_of_date_answers_are_recognised():
+    for answer in ('As of my last update in 2023, the CEO was Sam Altman.',
+                   "I don't have real-time information about sports results.",
+                   "I cannot browse the internet, so I can't confirm that.",
+                   'My knowledge cutoff is 2024.',
+                   'For the latest details, please check the official Apple website.'):
+        assert web.looks_stale(answer), answer
+    for answer in ('The answer is 56.', 'Photosynthesis turns light into chemical energy.',
+                   'def reverse(xs):\n    return xs[::-1]'):
+        assert not web.looks_stale(answer), answer
+
+
+def test_search_wording_is_removed_from_the_query():
+    seen = []
+    asyncio.run(web.gather(from_env(), [], 'can you search up the ollama github', 256,
+                           client=searx(results_handler(seen)), reader=failing_reader))
+    assert dict(seen[0].url.params)['q'] == 'the ollama github'

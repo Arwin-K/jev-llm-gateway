@@ -136,3 +136,32 @@ def test_route_line_does_not_repeat_an_identical_fallback_reason():
     assert describe_route("medium", "qwen2.5:7b", decision).count(reason) == 1
     decision.fallback_reason = "other note"
     assert describe_route("medium", "qwen2.5:7b", decision).endswith("; other note")
+
+
+
+class QueueTransport(FakeTransport):
+    def __init__(self, *answers):
+        super().__init__()
+        self.answers = list(answers)
+
+    async def complete(self, backend, payload):
+        self.calls.append((backend, payload))
+        return {"choices": [{"message": {"content": self.answers.pop(0)}}]}
+
+
+def test_out_of_date_answer_is_searched_and_answered_again():
+    seen, transport = [], QueueTransport("As of my last update in 2023, it was version 1.", "Version 9 [1].")
+    result = asyncio.run(complete_local(from_env(), "which version does the project ship?", tier="medium",
+                                        transport=transport, web_client=web_client(seen), web_reader=no_pages))
+    assert len(seen) == 1 and len(transport.calls) == 2
+    assert result.answer == "Version 9 [1]." and result.web.reason == "stale" and "out of date" in result.web_note
+    assert "[1] Release notes" in transport.calls[1][1]["messages"][0]["content"]
+
+
+def test_out_of_date_answer_is_kept_when_web_is_not_automatic(monkeypatch):
+    from dataclasses import replace
+    for settings, web in ((replace(from_env(), web_mode="manual"), None), (from_env(), False)):
+        seen, transport = [], QueueTransport("As of my last update in 2023, it was version 1.")
+        result = asyncio.run(complete_local(settings, "which version?", tier="medium", transport=transport,
+                                            web=web, web_client=web_client(seen), web_reader=no_pages))
+        assert seen == [] and len(transport.calls) == 1 and result.web is None

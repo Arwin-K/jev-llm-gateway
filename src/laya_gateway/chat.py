@@ -12,7 +12,7 @@ from .routing.contracts import Decision, require_eligible
 from .routing.laya_choice import LayaChoiceRouter
 from .routing.laya_runtime import LayaRuntime
 from .transport import BackendTransport
-from .web import SearxngClient, WebContext, gather, read_page
+from .web import SearxngClient, WebContext, gather, looks_stale, read_page
 
 TIERS = {"auto", "small", "medium", "frontier"}
 LOCAL = ("small", "medium")
@@ -60,6 +60,16 @@ async def decide(settings: Settings, prompt: str, max_tokens: int, *, router=Non
     return decision, closers
 
 
+async def _generate(settings: Settings, transport: BackendTransport, tier: str, messages, limit: int) -> str:
+    backend = settings.backend(tier)
+    payload = {"model": backend.model, "messages": messages, "max_tokens": limit, "stream": False}
+    data = await transport.complete(backend, payload)
+    answer = data["choices"][0]["message"]["content"]
+    if not isinstance(answer, str):
+        raise ValueError("generator returned a non-text answer")
+    return answer
+
+
 async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
                          max_tokens: int | None = None,
                          transport: BackendTransport | None = None,
@@ -72,7 +82,9 @@ async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
     """Route (for auto), then generate on one backend. Frontier is used only when enabled and budgeted.
 
     web: None follows LAYA_GATEWAY_WEB, True asks for web results, False skips them. A web turn routed
-    automatically goes at least to the 7B; the 1.5B is too weak at answering from several sources."""
+    automatically goes at least to the 7B; the 1.5B is too weak at answering from several sources.
+    In auto web mode, an answer given without the web that says its knowledge may be out of date is
+    searched and answered again on the same tier (lifted to the 7B if it was the 1.5B)."""
     if not prompt.strip():
         raise ValueError("prompt must not be empty")
     if tier not in TIERS:
@@ -105,13 +117,24 @@ async def complete_local(settings: Settings, prompt: str, *, tier: str = "auto",
                 await (budget or FrontierBudget(settings)).reserve(messages, limit)
             except BudgetExceeded as exc:
                 raise ValueError(f"frontier request refused: {exc}") from exc
-        backend = settings.backend(selected)
-        payload = {"model": backend.model, "messages": messages, "max_tokens": limit, "stream": False}
-        data = await transport.complete(backend, payload)
-        answer = data["choices"][0]["message"]["content"]
-        if not isinstance(answer, str):
-            raise ValueError("generator returned a non-text answer")
-        return ChatResult(selected, backend.model, answer,
+        answer = await _generate(settings, transport, selected, messages, limit)
+        if context is None and web is None and settings.web_mode == "auto" and looks_stale(answer):
+            retry, retry_note = await gather(settings, [{"role": "user", "content": prompt}], prompt, limit,
+                                             force=True, client=web_client, reader=web_reader or read_page)
+            if retry is None:
+                note = retry_note or note
+            else:
+                context, note = replace(retry, reason="stale"), "the first answer may be out of date, so it was searched"
+                if tier == "auto" and selected == "small":
+                    selected, floored = "medium", True
+                messages = [{"role": "user", "content": context.augment(prompt)}]
+                if selected == "frontier":
+                    try:
+                        await (budget or FrontierBudget(settings)).reserve(messages, limit)
+                    except BudgetExceeded as exc:
+                        raise ValueError(f"frontier request refused: {exc}") from exc
+                answer = await _generate(settings, transport, selected, messages, limit)
+        return ChatResult(selected, settings.backend(selected).model, answer,
                           decision.duration_ms if decision else None, decision, context, note, floored)
     finally:
         for closer in closers:
