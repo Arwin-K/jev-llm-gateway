@@ -499,3 +499,17 @@ Checks:
 - **Suite:** `make verify` passed 267 tests (1 skipped).
 
 The original crash was not reproduced with simulated clicks, either headlessly or in the live session, so its exact timing is not confirmed.
+
+## vLLM T4 benchmark notebook — 2026-12-04 America/Toronto
+
+The user wants one measured vLLM throughput or latency figure. `notebooks/vllm_t4_benchmark.ipynb` measures it on a free Colab T4 with vLLM's own `vllm bench serve` client, using `Qwen/Qwen2.5-1.5B-Instruct` in float16 and optionally the 7B AWQ model (`notebooks/README.md`).
+
+Choices:
+- **Version:** vLLM 0.33.0 is pinned because its GPU install docs list compute capability 7.5 (T4) as supported. The latest release on PyPI is 0.34.0.
+- **Older notebooks:** `day1_vllm.ipynb` and `day6_nvidia.ipynb` pinned vLLM 0.18.0 as an unverified starting point and need a source-archive upload. They are kept as historical artifacts.
+
+Tests:
+- static checks: loopback only, float16, pinned revision, `--ignore-eos`, raw results saved, server stopped in `finally`;
+- an offline run of the summary cell on fake vLLM results.
+
+**Nothing has run on a GPU yet.** This session cannot allocate Colab or drive a browser, so no throughput or latency figure exists until the user runs the notebook.

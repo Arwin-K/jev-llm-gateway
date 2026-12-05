@@ -31,3 +31,15 @@ The notebook's vLLM version is a starting pin, not a verified Colab combination.
 Import it with `make everyday-colab-import RESULTS=<zip>`, then run `make export-everyday-router` and `make everyday-router-eval`. Ollama stays on loopback inside the runtime. The notebook does not provision compute or call paid services.
 
 The old `day3_distilbert.ipynb` expects the retired three-tier recorded-cost labels and does not apply to this router.
+
+## vLLM throughput and latency on a Colab T4
+
+`vllm_t4_benchmark.ipynb` is a self-contained measurement run, needing no source upload, for one question: how fast does vLLM serve Qwen 2.5 on the GPU Colab assigns? A free T4 is enough.
+- **Server:** vLLM 0.33.0, pinned; its install docs list compute capability 7.5+ (T4) as supported. It runs on loopback in float16, with the Hugging Face model revision pinned at run time.
+- **Benchmark:** vLLM's own `vllm bench serve` measures two workloads, using random 256-token prompts with exactly 128 output tokens (`--ignore-eos`):
+  - throughput: 200 requests, 16 at a time;
+  - single-request latency: 20 requests, one at a time.
+- **Models:** `Qwen/Qwen2.5-1.5B-Instruct`, then optionally `Qwen/Qwen2.5-7B-Instruct-AWQ`. The float16 7B does not fit a T4. A failed 7B run is recorded and does not discard the 1.5B result.
+- **Output:** a zip with `summary.json`, every raw vLLM result JSON, the benchmark and server logs, and the GPU and package versions.
+
+Run it with Runtime → Change runtime type → **T4 GPU**, then **Run all**. It has not been run yet, so no throughput figure exists until it is.
