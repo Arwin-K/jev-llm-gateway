@@ -1,0 +1,132 @@
+{
+  "run_id": "vllm-t4-20261205T041550Z",
+  "started_utc": "2026-12-05T03:59:45Z",
+  "finished_utc": "2026-12-05T04:15:50Z",
+  "gpu": {
+    "name": "Tesla T4",
+    "memory": "15360 MiB",
+    "driver": "580.82.07",
+    "compute_capability": "7.5"
+  },
+  "python": "3.13.16",
+  "packages": {
+    "vllm": "0.33.0",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "transformers": "5.20.2"
+  },
+  "workload": {
+    "dataset": "random",
+    "input_tokens": 256,
+    "output_tokens": 128,
+    "ignore_eos": true,
+    "throughput_run": {
+      "num_prompts": 200,
+      "max_concurrency": 16
+    },
+    "single_request_run": {
+      "num_prompts": 20,
+      "max_concurrency": 1
+    }
+  },
+  "models": [
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "status": "ok",
+      "startup_s": 189.1,
+      "server_args": [
+        "Qwen/Qwen2.5-1.5B-Instruct",
+        "--revision",
+        "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--dtype",
+        "half",
+        "--max-model-len",
+        "2048",
+        "--gpu-memory-utilization",
+        "0.85",
+        "--seed",
+        "0"
+      ],
+      "throughput": {
+        "completed": 200,
+        "duration": 42.28498150799999,
+        "request_throughput": 4.729811693595315,
+        "output_throughput": 605.4158967802003,
+        "total_token_throughput": 1816.247690340601,
+        "mean_ttft_ms": 519.1143586500044,
+        "median_ttft_ms": 444.3216940000525,
+        "p99_ttft_ms": 1737.0791098099187,
+        "median_tpot_ms": 21.60393609448837,
+        "p99_tpot_ms": 24.64490233842497,
+        "median_e2el_ms": 3220.363308000003,
+        "p95_e2el_ms": 4230.853869649985
+      },
+      "single_request": {
+        "completed": 20,
+        "duration": 40.187955199000044,
+        "output_throughput": 63.70067815900467,
+        "median_ttft_ms": 30.620793000025515,
+        "p95_ttft_ms": 39.58259454997233,
+        "median_tpot_ms": 15.53871811417341,
+        "p95_tpot_ms": 15.740984190157219,
+        "median_e2el_ms": 2004.4747639999514,
+        "tokens_per_second_one_user": 64.4
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+      "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+      "status": "ok",
+      "startup_s": 216.1,
+      "server_args": [
+        "Qwen/Qwen2.5-7B-Instruct-AWQ",
+        "--revision",
+        "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--dtype",
+        "half",
+        "--max-model-len",
+        "2048",
+        "--gpu-memory-utilization",
+        "0.85",
+        "--seed",
+        "0",
+        "--quantization",
+        "awq"
+      ],
+      "throughput": {
+        "completed": 200,
+        "duration": 101.49823005699989,
+        "request_throughput": 1.9704777106722255,
+        "output_throughput": 252.22114696604487,
+        "total_token_throughput": 756.6634408981346,
+        "mean_ttft_ms": 2037.9579767549983,
+        "median_ttft_ms": 2649.7575794999193,
+        "p99_ttft_ms": 3160.509620539989,
+        "median_tpot_ms": 42.501459248031075,
+        "p99_tpot_ms": 60.791112346535684,
+        "median_e2el_ms": 7978.824300999975,
+        "p95_e2el_ms": 8269.78098124997
+      },
+      "single_request": {
+        "completed": 20,
+        "duration": 67.96864429800007,
+        "output_throughput": 37.66442639014541,
+        "median_ttft_ms": 43.785404000004746,
+        "p95_ttft_ms": 97.40006514991892,
+        "median_tpot_ms": 25.924466015748127,
+        "p95_tpot_ms": 26.71410229055133,
+        "median_e2el_ms": 3341.299254500086,
+        "tokens_per_second_one_user": 38.6
+      }
+    }
+  ]
+}

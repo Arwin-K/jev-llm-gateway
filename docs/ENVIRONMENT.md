@@ -189,3 +189,12 @@ The judge digest matched the Mac's. Grading took 1.9 h and training 33 min. The 
 - **Secret:** `SEARXNG_SECRET` lives in the git-ignored `deploy/searxng/searxng.env` (mode 600), created by `scripts/searxng_secret.sh`.
 - **Engines:** general search uses DuckDuckGo (default), plus Brave and Bing enabled in `settings.yml`, and the image's Google CSE.
 - **Measured:** 124–146 MiB resident and 0.6–0.9% CPU while idle.
+
+## Colab T4 vLLM run — 2026-12-05 UTC
+
+`vllm-t4-20261205T041550Z` ran on a free Colab Tesla T4, 15,360 MiB, compute capability 7.5, driver 580.82.07, with Python 3.13.16.
+- **Installed:** `pip install vllm==0.33.0` brought torch 2.14.0+cu130 (CUDA 13.0) and Transformers 5.20.2. Pip reported conflicts only with Colab-preinstalled packages that the run does not use (cudf-cu13, google-adk).
+- **Kernels:** FlashAttention 2 needs compute capability 8.0 or higher, so attention used vLLM's Triton backend. The FlashInfer top-p/top-k sampler fell back for the same reason.
+- **Hugging Face:** downloads were unauthenticated (no HF token).
+
+These results stay separate from the Mac profiles. Record: `evidence/colab/vllm-t4-20261205T041550Z/summary.json`.

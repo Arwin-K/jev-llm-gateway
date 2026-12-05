@@ -419,3 +419,28 @@ Probe prompts: "thanks!" no longer escalates. "hello" moved from P(small) 0.60 t
 The CLI default stays `success-router-20261130`.
 
 On everyday prompts the current router's 0.90 target delivers 71% kept accuracy, below its target and below a same-share random router. The everyday router delivers 88%, close to the target. Evidence: `evidence/everyday-router-eval-20261130.json`.
+
+## vLLM serving throughput and latency on a Colab T4 — 2026-12-05 UTC (2026-12-04 America/Toronto)
+
+Run ID `vllm-t4-20261205T041550Z`, from `notebooks/vllm_t4_benchmark.ipynb` at commit `bee8134`, started by the user in a free Colab runtime.
+- **Hardware and software:** Tesla T4, 15,360 MiB, compute capability 7.5, driver 580.82.07; Python 3.13.16; vLLM 0.33.0 (V1 engine), torch 2.14.0+cu130, Transformers 5.20.2.
+- **Server:** loopback, `--dtype half --max-model-len 2048 --gpu-memory-utilization 0.85 --seed 0`, with the Hugging Face revision pinned.
+- **Client:** `vllm bench serve`, random dataset, 256 input / 128 output tokens with `--ignore-eos`, seed 0.
+
+| Model (revision) | Throughput run: 200 requests, 16 concurrent | Single-request run: 20 requests, 1 at a time |
+|---|---|---|
+| Qwen2.5-1.5B-Instruct (`989aa79`), float16 | **605.4 output tok/s**; 1,816 total tok/s; 4.73 req/s; TTFT median 444 ms, p99 1,737 ms; TPOT median 21.6 ms; end-to-end median 3.22 s | **64.4 tok/s** (1000 / TPOT median 15.5 ms); 63.7 output tok/s overall; TTFT median 30.6 ms |
+| Qwen2.5-7B-Instruct-AWQ (`b250375`), 4-bit | **252.2 output tok/s**; 757 total tok/s; 1.97 req/s; TTFT median 2,650 ms, p99 3,161 ms; TPOT median 42.5 ms; end-to-end median 7.98 s | **38.6 tok/s** (TPOT median 25.9 ms); 37.7 output tok/s overall; TTFT median 43.8 ms |
+
+Checks:
+- All 440 requests completed, with no failures.
+- Each throughput run produced exactly 25,600 output tokens (200 × 128). Recomputing tokens/s from vLLM's raw totals and durations reproduces the summary.
+- Server startup took 189 s (1.5B) and 216 s (7B), including downloads and compilation.
+
+Conditions from the logs:
+- FlashAttention 2 is unavailable on compute capability 7.5, so vLLM used its `TRITON_ATTN` backend. CUDA graphs and the default prefix caching were on.
+- The 1.5B weights were cast from bfloat16 to float16.
+- The 7B ran with `quantization=auto_awq`, using the Marlin AWQ kernel.
+- During each throughput run, a Triton attention kernel compiled once mid-run. vLLM flags this as a latency spike, so the TTFT tails above include it.
+
+Limits: single run, no repeats, burst arrivals at a fixed concurrency of 16, synthetic random prompts, and no tuning. These are serving-speed measurements, not quality results. Evidence: `evidence/colab/vllm-t4-20261205T041550Z/` (summary, raw vLLM result JSONs, benchmark and server logs; zip SHA-256 in `SOURCE.txt`).

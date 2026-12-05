@@ -513,3 +513,16 @@ Tests:
 - an offline run of the summary cell on fake vLLM results.
 
 **Nothing has run on a GPU yet.** This session cannot allocate Colab or drive a browser, so no throughput or latency figure exists until the user runs the notebook.
+
+### First measured vLLM numbers (Colab T4) — 2026-12-04 America/Toronto
+
+The user ran `notebooks/vllm_t4_benchmark.ipynb` on a free Colab T4. Their first attempt opened `day1_vllm.ipynb` without a GPU runtime, which failed on a missing `nvidia-smi`.
+
+Both models served and measured cleanly, with 440/440 requests completed:
+
+| Model | 16 concurrent | Single request |
+|---|---|---|
+| Qwen2.5-1.5B-Instruct (float16) | 605 output tok/s | 64 tok/s |
+| Qwen2.5-7B-Instruct-AWQ | 252 output tok/s | 39 tok/s |
+
+Full table, conditions and limits: `docs/EXPERIMENTS.md`. Raw results and logs are in `evidence/colab/vllm-t4-20261205T041550Z/`, and the portfolio statement was updated. The Day 6 optimization comparison is still not run.
